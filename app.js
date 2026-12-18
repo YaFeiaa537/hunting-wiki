@@ -525,7 +525,8 @@ function viewHome(){
 function cardMap(m){
   var cover=m.cover?'<img src="'+esc(m.cover)+'" alt="" loading="lazy">':'<span class="initial">'+esc((m.name||'?').slice(0,1))+'</span>';
   return '<article class="mcard" data-nav="map" data-id="'+m.id+'">'+
-    '<div class="mcover">'+cover+'<span class="region">'+esc(m.region||'地图')+'</span></div>'+
+    '<div class="mcover">'+cover+'<span class="region">'+esc(m.region||'地图')+'</span>'+
+      (m.pending?'<span class="mflag">未更新百科</span>':'')+'</div>'+
     '<div class="mbody"><h3>'+esc(m.name)+'</h3><div class="en">'+esc(m.en||'')+'</div>'+
     '<div class="mmeta"><span>'+m.categories.length+' 分类</span><span class="dot"></span><span>'+entries(m)+' 条</span></div></div>'+
   '</article>';
@@ -549,8 +550,10 @@ function viewSection(sec){
       '<div class="en">'+esc(sec.en||'')+'</div>'+
       '<p class="desc"'+alignStyle(sec,'desc')+'>'+esc(sec.desc||'')+'</p>'+
       '<div class="chips">'+
+        (sec.pending?'<span class="chip chip-warn">此地图未更新百科</span>':'')+
         '<span class="chip">'+sec.categories.length+' 个分类</span>'+
         '<span class="chip">'+entries(sec)+' 条记录</span>'+
+        (ADMIN&&!isGuide?'<button class="btn sm edit-only" data-act="map-status" data-sec="'+sec.id+'">更新状态</button>':'')+
         (ADMIN?'<button class="btn sm edit-only" data-act="edit-sec" data-sec="'+sec.id+'">编辑简介</button>':'')+
         (ADMIN?'<button class="btn sm edit-only" data-act="edit-cover" data-sec="'+sec.id+'">换封面</button>':'')+
         (ADMIN&&!isGuide?'<button class="btn sm btn-danger edit-only" data-act="del-map" data-sec="'+sec.id+'">删除这张地图</button>':'')+
@@ -1087,11 +1090,24 @@ function actAddMap(){
     {key:'name',label:'中文名',type:'text',ph:'例如：北海道'},
     {key:'en',label:'英文名',type:'text'},
     {key:'region',label:'地区标签',type:'text',ph:'日本'},
-    {key:'desc',label:'简介',type:'long',rows:3}
-  ],onSubmit:function(v){
+    {key:'desc',label:'简介',type:'long',rows:3},
+    {key:'pending',type:'check',label:'先建模板，百科还没写（首页这张图会标「未更新百科」）',
+      tip:'勾上以后随时可以在图页里点「更新状态」改回来，写完内容取消勾选即可。'}
+  ],values:{},onSubmit:function(v){
     if(!v.name) return '中文名不能为空';
-    DATA.maps.push({id:uid('m'),name:v.name,en:v.en,region:v.region,desc:v.desc,tips:'',cover:'',categories:MAP_CATS.map(mkCat)});
-    saveLocal(); render(); toast('已新增地图，已自动建好五大分类');
+    var sec={id:uid('m'),name:v.name,en:v.en,region:v.region,desc:v.desc,tips:'',cover:'',categories:MAP_CATS.map(mkCat)};
+    if(v.pending==='1') sec.pending=true;
+    DATA.maps.push(sec);
+    saveLocal(); render(); toast(v.pending==='1'?'已新增地图（标记为未更新百科）':'已新增地图，已自动建好五大分类');
+  }});
+}
+function actMapStatus(sec){
+  openForm({title:'更新状态 · '+sec.name,fields:[
+    {key:'pending',type:'check',label:'这张地图的百科还没写（首页会显示「未更新百科」标记）',
+      tip:'写完了就取消勾选、保存，标记会消失。改完记得点「发布到 GitHub」才在线上生效。'}
+  ],values:{pending:sec.pending?'1':'0'},onSubmit:function(v){
+    if(v.pending==='1') sec.pending=true; else delete sec.pending;
+    saveLocal(); render(); toast(v.pending==='1'?'已标记为未更新百科':'已标记为百科已更新');
   }});
 }
 function actDelMap(sec){
@@ -1477,6 +1493,7 @@ document.addEventListener('click',function(e){
     case 'edit-cover': if(sec) actEditCover(sec); break;
     case 'edit-tips': if(sec) actEditTips(sec); break;
     case 'del-map': if(sec) actDelMap(sec); break;
+    case 'map-status': if(sec) actMapStatus(sec); break;
     case 'add-cat': if(sec) actAddCat(sec); break;
     case 'edit-cat': if(cat) actEditCat(sec,cat); break;
     case 'del-cat': if(cat) actDelCat(sec,cat); break;
