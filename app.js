@@ -194,21 +194,16 @@ function initVisitStats(){
     '<span class="vs vs-uv"><em>访客</em><b id="vsUv">—</b></span>';
   bar.appendChild(wrap);
 
-  // 同一次会话内刷新不重复计数；访客数只在首次用这台设备打开时 +1
-  var freshSess=true, firstEver=false;
+  // 同一次会话内刷新不重复计数
+  var freshSess=true;
   try{
     if(sessionStorage.getItem('cotw_sess')){ freshSess=false; } else { sessionStorage.setItem('cotw_sess','1'); }
-  }catch(e){}
-  try{
-    firstEver=!localStorage.getItem('cotw_visitor');
-    if(firstEver) localStorage.setItem('cotw_visitor','1');
   }catch(e){}
 
   var fail=0, done=0, SEQ=[
     ['total','vsTotal',freshSess],
     ['d-'+statDaily(),'vsToday',freshSess],
-    ['m-'+Math.floor(Date.now()/300000),'vsOnline',freshSess],
-    ['visitors','vsUv',firstEver]
+    ['m-'+Math.floor(Date.now()/300000),'vsOnline',freshSess]
   ];
   SEQ.forEach(function(pair){
     var key=pair[0], id=pair[1];
@@ -226,6 +221,27 @@ function initVisitStats(){
       if(done===SEQ.length && fail===SEQ.length){ wrap.hidden=true; }
     });
   });
+
+  // 访客：本机首次打开时 +1；若服务端还没有这个计数，第一次读取失败就补一次 hit
+  function showUv(v){
+    var el=document.getElementById('vsUv');
+    if(el && typeof v==='number') el.textContent=statNum(v);
+  }
+  // 访客：本机首次打开时 +1；服务端还没有这个键时，读取失败就补一次 hit
+  var uvSeen=false;
+  try{ uvSeen=!!localStorage.getItem('cotw_visitor'); }catch(e){}
+  function uvRead(){ return statCall('get','visitors'); }
+  function uvEnsure(){ return statCall('hit','visitors').then(uvRead); }
+  var uvFirst;
+  if(uvSeen){
+    uvFirst=uvRead();
+  }else{
+    try{ localStorage.setItem('cotw_visitor','1'); }catch(e){}
+    uvFirst=uvEnsure();
+  }
+  uvFirst
+    .then(function(r){ return (r && typeof r.value==='number') ? r : uvEnsure(); })
+    .then(function(r){ if(r && typeof r.value==='number') showUv(r.value); });
 }
 
 /* ==================== 入站公告（每次打开都提示） ==================== */
