@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>后台 · 荒野狩猎百科</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120d08'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23d3a95e' stroke-width='1.8'/%3E%3Cpath d='M11.5 11.5 20.5 20.5M20.5 11.5 11.5 20.5' stroke='%23d3a95e' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<script>window.WIKI_PUBLIC = false;</script>
+
+<!-- ================= 登录门禁 ================= -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <svg class="gmark" width="46" height="46" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="18" fill="none" stroke="#d3a95e" stroke-width="1.1" opacity=".55"/>
+      <circle cx="20" cy="20" r="13" fill="none" stroke="#d3a95e" stroke-width=".6" opacity=".3"/>
+      <path d="M20 5.5v7M20 27.5v7M5.5 20h7M27.5 20h7" stroke="#d3a95e" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="3" fill="#d3a95e"/>
+    </svg>
+    <h1>荒野狩猎百科 · 后台</h1>
+    <p class="gsub">这里的改动只在你电脑上，点「发布到 GitHub」后才会上线</p>
+    <label>账号<input id="gateUser" type="text" value="admin" autocomplete="username"></label>
+    <label>密码<input id="gatePass" type="password" autocomplete="current-password" placeholder="请输入管理员密码"></label>
+    <div class="hint-line" id="gateErr"></div>
+    <button class="btn btn-primary" id="gateBtn">登录后台</button>
+    <div class="gate-foot">访客页面是 <a href="index.html">index.html</a>，与本页面互不影响</div>
+  </div>
+</div>
+
+<!-- ================= 顶栏 ================= -->
+<header class="site-header">
+  <div class="header-inner">
+    <button class="brand" data-nav="home">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#d3a95e" stroke-width="1.1" opacity=".55"/>
+        <circle cx="20" cy="20" r="13" fill="none" stroke="#d3a95e" stroke-width=".6" opacity=".3"/>
+        <path d="M20 5.5v7M20 27.5v7M5.5 20h7M27.5 20h7" stroke="#d3a95e" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="3" fill="#d3a95e"/>
+      </svg>
+      <span class="brand-txt">
+        <span class="brand-title" id="brandTitle">荒野狩猎百科</span>
+        <span class="brand-sub">ADMIN · 后台</span>
+      </span>
+    </button>
+    <nav class="header-nav">
+      <button class="hnav" data-nav="home">首页</button>
+      <button class="hnav" data-nav="map" id="navMapBtn">地图百科</button>
+      <button class="hnav" data-nav="guides">通用攻略</button>
+    </nav>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21" stroke-linecap="round"/></svg>
+      <input id="searchInput" type="text" placeholder="搜索动物 / 武器 / 点位…" autocomplete="off">
+    </div>
+  </div>
+  <div class="admin-bar" id="adminBar" hidden>
+    <div class="admin-inner">
+      <span class="admin-tag">管理员模式</span>
+      <span class="admin-hint">改完点「发布到 GitHub」直接上线，或「导出 data.js」手动替换</span>
+      <span class="pub-chip" id="pubChip" data-act="publish" hidden></span>
+      <span class="gh-chip" id="ghChip" hidden></span>
+      <div class="admin-tools">
+        <button class="btn sm btn-primary" data-act="publish">发布到 GitHub</button>
+        <button class="btn sm" data-act="exportdata">导出 data.js</button>
+        <button class="btn sm" data-act="gh">图床设置</button>
+        <button class="btn sm" data-act="help">使用说明</button>
+        <button class="btn sm" data-act="settings">站点设置</button>
+        <button class="btn sm" data-act="password">改密码</button>
+        <button class="btn sm" data-act="backup">备份数据</button>
+        <button class="btn sm" data-act="import">导入备份</button>
+        <button class="btn sm btn-danger" data-act="logout">退出</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 主体 ================= -->
+<div class="layout">
+  <aside class="sidebar" id="sideNav"></aside>
+  <main id="main"></main>
+</div>
+
+<!-- ================= 页脚 ================= -->
+<footer class="site-footer">
+  <p id="footText"></p>
+</footer>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function(){
+  var gate=document.getElementById('gate');
+  var u=document.getElementById('gateUser');
+  var p=document.getElementById('gatePass');
+  var err=document.getElementById('gateErr');
+  var btn=document.getElementById('gateBtn');
+  function submit(){
+    if(!window.WIKI) return;
+    if(!WIKI.ready()){
+      err.textContent='data.js 没加载成功，请确认它和本页面在同一目录';
+      return;
+    }
+    if(!WIKI.checkLogin(u.value,p.value)){
+      err.textContent='账号或密码不正确';
+      p.value=''; p.focus();
+      return;
+    }
+    WIKI.toAdmin();
+    gate.remove();
+  }
+  btn.addEventListener('click',submit);
+  p.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); submit(); } });
+  u.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); p.focus(); } });
+  setTimeout(function(){ p.focus(); },120);
+})();
+</script>
+</body>
+</html>
