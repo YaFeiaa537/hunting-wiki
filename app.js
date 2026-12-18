@@ -208,7 +208,7 @@ function initVisitStats(){
     ['total','vsTotal',freshSess],
     ['d-'+statDaily(),'vsToday',freshSess],
     ['m-'+Math.floor(Date.now()/300000),'vsOnline',freshSess],
-    ['uv','vsUv',firstEver]
+    ['visitors','vsUv',firstEver]
   ];
   SEQ.forEach(function(pair){
     var key=pair[0], id=pair[1];
