@@ -666,6 +666,11 @@ html[data-theme="light"] .field label.chk{color:#4a4a40}
 html[data-theme="light"] .align-bar > span{color:#8a8672}
 html[data-theme="light"] .abtn{background:#fffdf7;border-color:#e0d6c1;color:#6b6754}
 html[data-theme="light"] .abtn.on{background:#f4e8cd;border-color:#c9a86a;color:#5a4a24}
+/* 竖向一排：紧跟横向一排，间距收紧 */
+.align-bar[data-v="1"]{margin-top:-2px}
+.abtn.both{border-color:rgba(211,169,94,.4);color:#d8c69a;margin-left:4px}
+.abtn.both:hover{background:rgba(211,169,94,.14);color:#f0e3c6}
+html[data-theme="light"] .abtn.both{background:#f7efdd;border-color:#c9a86a;color:#6a5526}
 
 /* ============ 枫叶飘落 ============ */
 .leaf-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
