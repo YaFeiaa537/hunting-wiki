@@ -1838,12 +1838,12 @@ window.SITE_DATA = {
   },
   {
    "id": "teawaroa",
-   "name": "蒂阿拉罗瓦",
+   "name": "蒂阿拉罗瓦-新西兰",
    "en": "Te Awaroa National Park",
    "region": "新西兰",
    "desc": "新西兰原始森林与海岸山脊，晨雾浓重、林下能见度低，追踪与呼唤技巧用得多。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_143218_xtg0.jpg",
    "categories": [
     {
      "id": "c_mxshi86gvfok",
@@ -3297,7 +3297,7 @@ window.SITE_DATA = {
   },
   {
    "id": "sundarpatan",
-   "name": "桑达帕提-尼泊尔.",
+   "name": "桑达帕提-尼泊尔",
    "en": "Sundarpatan Nepal Hunting Reserve",
    "region": "尼泊尔",
    "desc": "从热带低地到雪线山地的高差地图，含孟加拉虎等会主动伏击的危险物种，生存压力大。",
