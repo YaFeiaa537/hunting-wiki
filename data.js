@@ -1154,12 +1154,12 @@ window.SITE_DATA = {
   },
   {
    "id": "yukon",
-   "name": "育空河谷",
+   "name": "育空河谷-阿拉斯加",
    "en": "Yukon Valley Nature Reserve",
    "region": "美国 · 阿拉斯加",
    "desc": "阿拉斯加河谷与雪原，昼夜与天气变化剧烈，灰熊、驼鹿等大型物种体型庞大、血量厚。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_144558_s6qz.jpg",
    "categories": [
     {
      "id": "c_mxshi86g4obn",
