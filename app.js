@@ -125,6 +125,110 @@ function mkCat(t){
 
 /* ==================== 数据 ==================== */
 var PUBLIC_MODE=!!window.WIKI_PUBLIC;
+
+/* ==================== 夜间 / 白天 ==================== */
+var THEME_KEY='cotw_theme';
+function getTheme(){ try{ return localStorage.getItem(THEME_KEY)==='light'?'light':'dark'; }catch(e){ return 'dark'; } }
+function applyTheme(t){
+  if(t==='light') document.documentElement.setAttribute('data-theme','light');
+  else document.documentElement.removeAttribute('data-theme');
+  var b=document.getElementById('themeBtn');
+  if(b) b.title=(t==='light'?'切换到夜间模式':'切换到白天模式');
+}
+function toggleTheme(){
+  var t=getTheme()==='light'?'dark':'light';
+  try{ localStorage.setItem(THEME_KEY,t); }catch(e){}
+  applyTheme(t);
+  toast(t==='light'?'已切换到白天模式':'已切换到夜间模式');
+}
+applyTheme(getTheme());
+
+/* ==================== 网站运行时间 ==================== */
+var SITE_SINCE=(function(){
+  var raw=(window.SITE_DATA && window.SITE_DATA.site && window.SITE_DATA.site.since) || '2026-12-18T12:21:00+08:00';
+  var d=new Date(raw);
+  if(isNaN(d.getTime())) d=new Date('2026-12-18T12:21:00+08:00');
+  return d;
+})();
+function upParts(){
+  var ms=Date.now()-SITE_SINCE.getTime(); if(ms<0) ms=0;
+  var s=Math.floor(ms/1000);
+  return {d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60};
+}
+function tickUptime(){
+  var p=upParts();
+  var el=document.getElementById('uptime');
+  if(el) el.innerHTML='本站已运行 <b>'+p.d+'</b> 天 <b>'+p.h+'</b> 小时 <b>'+p.m+'</b> 分 <b>'+p.s+'</b> 秒';
+  var d=document.getElementById('upDays');
+  if(d) d.textContent=p.d;
+}
+setInterval(tickUptime,1000);
+
+/* ==================== 入站公告（每次打开都提示） ==================== */
+var NOTICE_DEFAULT={
+  enabled:true,
+  title:'欢迎来到荒野狩猎百科',
+  sub:'进站前有 4 件小事，看完就开打',
+  items:[
+    {k:'速',t:'访问速度看 GitHub 脸色',d:'本站托管在 GitHub Pages（免费图床空间），部分时间段、部分地区可能加载偏慢，甚至暂时打不开。遇到转圈时可以：开启 GitHub 加速工具、换手机流量访问，或过几分钟再刷新。'},
+    {k:'更',t:'内容由一个人维护',d:'全部物种表、毛色和点位都是手工整理录入，遇到游戏改版或新地图上线时，内容更新会有延迟，数据请以游戏内实际显示为准。'},
+    {k:'亚',t:'作者：亚飞',d:'本站为玩家自建攻略库，与 Avalanche Studios / Expansive Worlds 无任何关联；游戏名称、截图与相关版权归原厂所有。'},
+    {k:'绿',t:'禁外挂，不卡 BUG，享受绿色游戏',d:'本站只整理正常玩法：不提供、不讨论外挂、修改器、卡 BUG 与刷档手段。线上联机、公共房间和多人赛事里请勿使用任何作弊方式，靠走位、枪法和耐心进图才叫狩猎。破坏规则影响的是别人的体验，也可能让你自己号被封。'}
+  ]
+};
+function getNotice(){
+  var n=(DATA && DATA.site && DATA.site.notice)||null;
+  if(!n || typeof n!=='object') return NOTICE_DEFAULT;
+  return {
+    enabled:n.enabled!==false,
+    title:n.title||NOTICE_DEFAULT.title,
+    sub:(n.sub==null?NOTICE_DEFAULT.sub:n.sub),
+    items:(Array.isArray(n.items)&&n.items.length)?n.items:NOTICE_DEFAULT.items
+  };
+}
+function closeNotice(){
+  var n=document.getElementById('notice');
+  if(!n) return;
+  n.classList.add('off');
+  setTimeout(function(){ if(n&&n.parentNode) n.parentNode.removeChild(n); },280);
+}
+function showNotice(){
+  if(document.getElementById('notice')) return;
+  var cfg=getNotice();
+  if(!cfg.enabled) return;
+  var listHtml=cfg.items.map(function(it){
+    return '<li><span class="ni">'+esc(String(it.k||'·').slice(0,2))+'</span><div>'+
+      '<h4>'+esc(it.t||'')+'</h4>'+
+      '<p>'+nl2br(esc(it.d||''))+'</p></div></li>';
+  }).join('');
+  var seal='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#d3a95e" stroke-width="1.1" opacity=".6"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#d3a95e" stroke-width=".6" opacity=".35"/><path d="M20 5.5v7M20 27.5v7M5.5 20h7M27.5 20h7" stroke="#d3a95e" stroke-width="1.4" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#d3a95e"/></svg>';
+  var wrap=document.createElement('div');
+  wrap.id='notice';
+  wrap.innerHTML=
+    '<div class="notice-veil" data-act="close-notice"></div>'+
+    '<div class="notice-card" role="dialog" aria-modal="true" aria-label="入站须知">'+
+      '<button class="notice-x" data-act="close-notice" aria-label="关闭公告">✕</button>'+
+      '<div class="notice-seal">'+seal+'</div>'+
+      '<p class="notice-eye">NOTICE · 入站须知</p>'+
+      '<h2>'+esc(cfg.title)+'</h2>'+
+      (cfg.sub?'<p class="notice-sub">'+esc(cfg.sub)+'</p>':'')+
+      '<ul class="notice-list">'+listHtml+'</ul>'+
+      '<div class="notice-foot">'+
+        '<span class="notice-tip">小提示：顶栏右上角圆钮可切换白天 / 夜间</span>'+
+        '<button class="btn btn-primary" data-act="close-notice">知道了，进站</button>'+
+      '</div>'+
+    '</div>';
+  document.body.appendChild(wrap);
+  var btn=wrap.querySelector('.btn-primary');
+  if(btn) btn.focus();
+  document.addEventListener('keydown',noticeEsc);
+}
+function noticeEsc(e){
+  if(e.key==='Escape' && document.getElementById('notice')){
+    closeNotice();
+    document.removeEventListener('keydown',noticeEsc);
+  }
+}
 var LS_KEY='cotw_wiki_draft_v3';
 var OLD_KEY='cotw_wiki_data_v1';
 var SITE_DEFAULT=window.SITE_DATA||null;
@@ -296,7 +400,7 @@ function render(){
     pc.title=dirty?'本机改了内容，点「发布到 GitHub」把 data.js 传上去，网站才会更新':'当前内容和线上 data.js 一致';
   }
   $('#brandTitle').textContent=DATA.site.title||'荒野狩猎百科';
-  $('#footText').textContent=DATA.site.footer||'';
+  $('#footText').textContent=(DATA.site.footer||'')+' 本站倡导绿色游戏：拒绝外挂、修改器与卡 BUG，正常玩法进图。';
   $$('.hnav').forEach(function(b){
     var t=b.getAttribute('data-nav');
     b.classList.toggle('active', t===VIEW.type || (t==='map' && VIEW.type==='map'));
@@ -356,6 +460,7 @@ function viewHome(){
       '<div class="stat"><b>'+DATA.maps.length+'</b><span>张地图</span></div>'+
       '<div class="stat"><b>'+totalCats+'</b><span>图鉴分类</span></div>'+
       '<div class="stat"><b>'+totalRows+'</b><span>攻略条目</span></div>'+
+      '<div class="stat"><b id="upDays">'+upParts().d+'</b><span>已运行天数</span></div>'+
     '</div>'+
     '<div class="hero-actions">'+
       (DATA.maps[0]?'<button class="btn btn-primary" data-nav="map" data-id="'+DATA.maps[0].id+'">进入地图百科</button>':'')+
@@ -1008,6 +1113,69 @@ function actSettings(){
     saveLocal(); render(); toast('已保存');
   }});
 }
+function noticeRowHtml(it){
+  it=it||{};
+  return '<div class="nrow" data-row>'+
+    '<input class="nrow-k" type="text" maxlength="2" value="'+esc(it.k||'')+'" placeholder="字">'+
+    '<div class="nrow-main">'+
+      '<input class="nrow-t" type="text" value="'+esc(it.t||'')+'" placeholder="小标题，例如：访问速度看 GitHub 脸色">'+
+      '<textarea class="nrow-d" rows="2" placeholder="说明文字，按回车可换行">'+esc(it.d||'')+'</textarea>'+
+    '</div>'+
+    '<button type="button" class="icon-btn danger" data-act="notice-del" title="删除这一条">删</button>'+
+  '</div>';
+}
+function actNotice(useDefault){
+  var cfg=useDefault?NOTICE_DEFAULT:getNotice();
+  modal({title:'公告设置（进站提示）',wide:true,
+    body:'<form class="form" onsubmit="return false">'+
+      '<div class="field"><label>开关</label><label class="chk"><input type="checkbox" id="nEnabled"'+(cfg.enabled?' checked':'')+'> 每次打开网站时弹出这条公告</label></div>'+
+      '<div class="field"><label>大标题</label><input id="nTitle" type="text" value="'+esc(cfg.title)+'"></div>'+
+      '<div class="field"><label>副标题（标题下面那行小字，可以留空）</label><input id="nSub" type="text" value="'+esc(cfg.sub)+'"></div>'+
+      '<div class="field"><label>公告条目</label>'+
+        '<div class="nlist" id="nList">'+cfg.items.map(noticeRowHtml).join('')+'</div>'+
+        '<button type="button" class="btn sm" data-act="notice-add">＋ 添加一条</button>'+
+        '<div class="tip">每条 = 一个图标字（最多 2 个字）+ 小标题 + 说明；说明里按回车可以换行。标题留空、只留说明也能保存。</div>'+
+      '</div>'+
+      '<div class="hint-line" id="formErr"></div>'+
+    '</form>',
+    footer:'<button class="btn" data-act="notice-reset">恢复默认文字</button>'+
+      '<button class="btn" data-act="close-modal">取消</button>'+
+      '<button class="btn btn-primary" data-act="notice-save">保存并预览</button>'});
+  FORM_SUBMIT=saveNotice;
+}
+function addNoticeRow(){
+  var l=$('#nList');
+  if(!l) return;
+  l.insertAdjacentHTML('beforeend',noticeRowHtml({}));
+  var rows=$$('#nList [data-row]');
+  var last=rows[rows.length-1];
+  var k=last&&last.querySelector('.nrow-k');
+  if(k) k.focus();
+}
+function saveNotice(){
+  var items=$$('#nList [data-row]').map(function(r){
+    return {
+      k:(r.querySelector('.nrow-k').value||'').trim().slice(0,2),
+      t:(r.querySelector('.nrow-t').value||'').trim(),
+      d:(r.querySelector('.nrow-d').value||'').trim()
+    };
+  }).filter(function(it){ return it.t||it.d; });
+  if(!items.length){ var fe=$('#formErr'); if(fe) fe.textContent='至少要留一条公告内容'; return false; }
+  DATA.site.notice={
+    enabled:$('#nEnabled').checked,
+    title:($('#nTitle').value||'').trim()||NOTICE_DEFAULT.title,
+    sub:($('#nSub').value||'').trim(),
+    items:items
+  };
+  saveLocal();
+  closeModal();
+  var old=document.getElementById('notice');
+  if(old&&old.parentNode) old.parentNode.removeChild(old);
+  render();
+  toast('公告已保存到本机草稿；点「发布到 GitHub」访客页才会变，下面是预览');
+  setTimeout(showNotice,260);
+  return true;
+}
 function actPassword(){
   openForm({title:'修改管理员账号 / 密码',fields:[
     {key:'user',label:'账号',type:'text'},
@@ -1044,7 +1212,13 @@ function actHelp(){
     '<li>每个地图都有「分布图」分类，物资图、动物分布图放这里，点缩略图可放大。</li>'+
     '</ol>'+
     '<div class="warn">Token 只存在这台电脑的浏览器里，不会写进 data.js，也不会出现在网站源码中。换电脑或清缓存后要重新填一次。</div>'+
-    '<h4>四、建议的操作习惯</h4>'+
+    '<h4>四、公告（进站提示）怎么改</h4>'+
+    '<ul>'+
+    '<li>点顶部「<b>公告设置</b>」：大标题、副标题、每条的图标字 / 小标题 / 说明都能改，也能「＋ 添加一条」或删掉某一条。</li>'+
+    '<li>说明里按回车可以换行；不想让人看到公告，就取消勾选「每次打开网站时弹出这条公告」再保存。</li>'+
+    '<li>保存后会立刻弹一次预览，但它只是本机草稿：点「发布到 GitHub」访客页才会变。</li>'+
+    '</ul>'+
+    '<h4>五、建议的操作习惯</h4>'+
     '<ul>'+
     '<li>大改之前先点「备份数据」，出问题可以「导入备份」还原。</li>'+
     '<li>图片走图床，data.js 就一直很小，网站加载快。</li>'+
@@ -1103,12 +1277,19 @@ document.addEventListener('click',function(e){
     case 'close-modal': closeModal(); break;
     case 'submit-form': if(FORM_SUBMIT) FORM_SUBMIT(); break;
     case 'publish': if(!PUBLIC_MODE) publishData(); break;
+    case 'theme': toggleTheme(); break;
+    case 'close-notice': closeNotice(); document.removeEventListener('keydown',noticeEsc); break;
     case 'exportdata': if(!PUBLIC_MODE) exportDataJs(); break;
     case 'gh': if(!PUBLIC_MODE) actGhSettings(); break;
     case 'backup': exportBackup(); break;
     case 'import': $('#importFile').click(); break;
     case 'help': actHelp(); break;
     case 'settings': actSettings(); break;
+    case 'notice': if(!PUBLIC_MODE) actNotice(); break;
+    case 'notice-reset': actNotice(true); break;
+    case 'notice-add': addNoticeRow(); break;
+    case 'notice-del': var nrow=el.closest('[data-row]'); if(nrow&&nrow.parentNode) nrow.parentNode.removeChild(nrow); break;
+    case 'notice-save': if(FORM_SUBMIT) FORM_SUBMIT(); break;
     case 'password': actPassword(); break;
     case 'reset': actReset(); break;
     case 'add-map': actAddMap(); break;
@@ -1181,6 +1362,8 @@ bindImagePickers();
 /* 启动 */
 if(!PUBLIC_MODE && hasDraft){ setTimeout(function(){ toast('已读取本机草稿（发布或导出后才算真正存进网站）'); },700); }
 render();
+tickUptime();
+if(PUBLIC_MODE) setTimeout(showNotice,620);
 
 /* 对外接口：给 admin.html 的门禁与后台用 */
 window.WIKI={
