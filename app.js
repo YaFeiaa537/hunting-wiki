@@ -19,10 +19,11 @@ function alignStyle(obj,key){
 var ALIGN_MAP={'左':'left','左对齐':'left','left':'left','中':'center','居中':'center','center':'center','右':'right','右对齐':'right','right':'right','两端':'justify','justify':'justify'};
 var ALIGN_CN={left:'左',center:'中',right:'右',justify:'两端'};
 var VALIGN_MAP={'':'' ,'上':'top','顶部':'top','top':'top','中':'middle','居中':'middle','middle':'middle','下':'bottom','底部':'bottom','bottom':'bottom'};
-function cellStyle(cat,c){
+function cellStyle(cat,c,row){
   var s=[];
+  var al=(row && c && row[c.k+'_align']) || (c&&c.align) || '';
   if(c&&c.w) s.push('width:'+c.w);
-  if(c&&c.align) s.push('text-align:'+c.align);
+  if(al) s.push('text-align:'+al);
   if(cat&&cat.valign) s.push('vertical-align:'+cat.valign);
   return s.length?' style="'+s.join(';')+'"':'';
 }
@@ -592,7 +593,7 @@ function catCard(sec,cat){
       h+='<tr>';
       cols.forEach(function(c){
         var v=r[c.k]==null?'':r[c.k];
-        var ca=cellStyle(cat,c);
+        var ca=cellStyle(cat,c,r);
         if(c.type==='image'){
           h+= v
             ? '<td'+ca+'><img class="thumb'+(c.big?' lg':'')+'" src="'+esc(v)+'" alt="" loading="lazy" data-lightbox="'+esc(v)+'"></td>'
@@ -669,7 +670,7 @@ function setTextAlign(btn){
   var bar=btn.closest('.align-bar');
   if(!bar) return;
   var field=bar.closest('.field');
-  var ta=field?field.querySelector('textarea'):null;
+  var ta=field?field.querySelector('textarea,input[data-f]'):null;
   if(!ta) return;
   var val=btn.getAttribute('data-align')||'left';
   ta.setAttribute('data-align',val);
@@ -694,6 +695,16 @@ function closeModal(){
   FORM_SUBMIT=null;
 }
 
+function alignBar(key,cur){
+  if(!key) return '';
+  var opts=[['left','左'],['center','中'],['right','右'],['justify','两端']];
+  return '<div class="align-bar" data-align-for="'+key+'">'+
+    '<span>对齐</span>'+
+    opts.map(function(o){
+      return '<button type="button" class="abtn'+(cur===o[0]?' on':'')+'" data-act="align" data-align="'+o[0]+'" title="'+o[1]+'对齐">'+o[1]+'</button>';
+    }).join('')+
+  '</div>';
+}
 function fieldHtml(f,val,all){
   var v=val==null?'':val;
   all=all||{};
@@ -715,18 +726,8 @@ function fieldHtml(f,val,all){
     '</div></div>';
   }
   if(f.type==='long'){
-    var cur=all[f.key+'_align']||'';
-    var bar='';
-    if(f.align){
-      var opts=[['left','左'],['center','中'],['right','右'],['justify','两端']];
-      bar='<div class="align-bar" data-align-for="'+f.key+'">'+
-        '<span>对齐</span>'+
-        opts.map(function(o){
-          return '<button type="button" class="abtn'+(cur===o[0]?' on':'')+'" data-act="align" data-align="'+o[0]+'" title="'+o[1]+'对齐">'+o[1]+'</button>';
-        }).join('')+
-      '</div>';
-    }
-    return '<div class="field">'+lab+bar+
+    var cur=all[f.key+'_align']||f.alignDefault||'';
+    return '<div class="field">'+lab+(f.align?alignBar(f.key,cur):'')+
       '<textarea data-f="'+f.key+'" rows="'+(f.rows||3)+'" data-align="'+esc(cur)+'"'+
       (cur?' style="text-align:'+esc(cur)+'"':'')+' placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea></div>';
   }
@@ -738,6 +739,12 @@ function fieldHtml(f,val,all){
   }
   if(f.type==='password'){
     return '<div class="field">'+lab+'<input data-f="'+f.key+'" type="password" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'"></div>';
+  }
+  if(f.align){
+    var cur2=all[f.key+'_align']||f.alignDefault||'';
+    return '<div class="field">'+lab+alignBar(f.key,cur2)+
+      '<input data-f="'+f.key+'" type="text" value="'+esc(v)+'" data-align="'+esc(cur2)+'"'+
+      (cur2?' style="text-align:'+esc(cur2)+'"':'')+' placeholder="'+esc(f.ph||'')+'"></div>';
   }
   return '<div class="field">'+lab+'<input data-f="'+f.key+'" type="text" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'"></div>';
 }
@@ -756,7 +763,7 @@ function openForm(opt){
   FORM_SUBMIT=function(){
     var out={};
     $$('[data-f]',$('#modalRoot')).forEach(function(el){ out[el.getAttribute('data-f')]=el.value.trim(); });
-    $$('#modalRoot textarea[data-f]',$('#modalRoot')).forEach(function(t){
+    $$('#modalRoot [data-f][data-align]',$('#modalRoot')).forEach(function(t){
       out[t.getAttribute('data-f')+'_align']=t.getAttribute('data-align')||'';
     });
     // 图片字段保留原值（不做 trim 之外的加工）
@@ -1122,13 +1129,21 @@ function actDelCat(sec,cat){
   }
   saveLocal(); render(); toast('已删除分类');
 }
+function rowFields(cat){
+  return cat.columns.map(function(c){
+    return {key:c.k,label:c.label,type:c.type,align:(c.type!=='image'),alignDefault:c.align||''};
+  });
+}
 function actAddRow(sec,cat){
   openForm({title:'添加条目 · '+cat.name,
-    fields:cat.columns.map(function(c){ return {key:c.k,label:c.label,type:c.type}; }),
+    fields:rowFields(cat),
     values:{},
     onSubmit:function(v){
       var row={};
-      cat.columns.forEach(function(c){ row[c.k]=v[c.k]||''; });
+      cat.columns.forEach(function(c){
+        row[c.k]=v[c.k]||'';
+        if(c.type!=='image'){ var a=v[c.k+'_align']||''; if(a) row[c.k+'_align']=a; }
+      });
       cat.rows.push(row);
       saveLocal(); render(); toast('已添加');
     }});
@@ -1137,10 +1152,16 @@ function actEditRow(sec,cat,idx){
   var row=cat.rows[idx];
   if(!row) return;
   openForm({title:'编辑条目 · '+cat.name,
-    fields:cat.columns.map(function(c){ return {key:c.k,label:c.label,type:c.type}; }),
+    fields:rowFields(cat),
     values:row,
     onSubmit:function(v){
-      cat.columns.forEach(function(c){ row[c.k]=v[c.k]||''; });
+      cat.columns.forEach(function(c){
+        row[c.k]=v[c.k]||'';
+        if(c.type!=='image'){
+          var a=v[c.k+'_align']||'';
+          if(a) row[c.k+'_align']=a; else delete row[c.k+'_align'];
+        }
+      });
       saveLocal(); render(); toast('已保存');
     }});
 }
