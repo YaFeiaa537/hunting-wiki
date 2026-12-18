@@ -4209,12 +4209,12 @@ window.SITE_DATA = {
   },
   {
    "id": "peru",
-   "name": "秘鲁保护区",
+   "name": "秘鲁狩猎保护区",
    "en": "Peru Hunting Reserve",
    "region": "秘鲁",
    "desc": "安第斯山地与云雾林，垂直地形复杂、物种独特（新图，百科内容待补充）。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_154743_w4ec.jpg",
    "categories": [
     {
      "id": "c_mxshi86hu7bt",
