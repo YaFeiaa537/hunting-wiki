@@ -14,7 +14,7 @@ window.SITE_DATA = {
  "maps": [
   {
    "id": "hirschfelden",
-   "name": "希尔施费尔登",
+   "name": "赫希费尔登",
    "en": "Hirschfelden Hunting Reserve",
    "region": "德国",
    "desc": "德国乡野：农田、针叶林与小镇交错，视野通透、地形平缓，是熟悉追踪、饮水点与步枪射击的第一张图。",
