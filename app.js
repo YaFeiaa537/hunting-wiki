@@ -11,6 +11,10 @@ function esc(v){
   });
 }
 function nl2br(s){ return s.replace(/\n/g,'<br>'); }
+function alignStyle(obj,key){
+  var a=obj?obj[key+'Align']:'';
+  return (a==='left'||a==='center'||a==='right'||a==='justify')?' style="text-align:'+a+'"':'';
+}
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function uid(p){ return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function toast(msg){
@@ -164,76 +168,31 @@ function tickUptime(){
 }
 setInterval(tickUptime,1000);
 
-/* ==================== 访问统计（在线 / 今日 / 累计 / 访客） ==================== */
-var STAT_API='https://abacus.jasoncameron.dev/';
-var STAT_NS='yafeiaa537-hunting-wiki';
-function statNum(n){
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-}
-function statCall(kind,key){
-  return fetch(STAT_API+kind+'/'+STAT_NS+'/'+encodeURIComponent(key),{cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit'})
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .catch(function(){ return null; });
-}
-function statDaily(){
-  var d=new Date();
-  return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);
-}
-function initVisitStats(){
-  if(!PUBLIC_MODE) return;                 // 后台自己的访问不计数
-  if(location.protocol==='file:') return;  // 本地双击预览不计数
-  var bar=document.querySelector('.uptime-bar');
-  if(!bar) return;
-  var wrap=document.createElement('span');
-  wrap.className='visit-stats';
-  wrap.title='在线＝最近 5 分钟内的访问人次；访客＝首次用这台设备打开时记 1 次';
-  wrap.innerHTML=
-    '<span class="vs vs-online"><em>在线</em><b id="vsOnline">—</b></span>'+
-    '<span class="vs vs-today"><em>今日</em><b id="vsToday">—</b></span>'+
-    '<span class="vs vs-total"><em>累计</em><b id="vsTotal">—</b></span>'+
-    '<span class="vs vs-uv"><em>访客</em><b id="vsUv">—</b></span>';
-  bar.appendChild(wrap);
-
-  // 同一次会话内刷新不重复计数
-  var freshSess=true;
-  try{
-    if(sessionStorage.getItem('cotw_sess')){ freshSess=false; } else { sessionStorage.setItem('cotw_sess','1'); }
-  }catch(e){}
-  var uvSeen=false;
-  try{ uvSeen=!!localStorage.getItem('cotw_visitor'); }catch(e){}
-  if(!uvSeen){ try{ localStorage.setItem('cotw_visitor','1'); }catch(e){} }
-
-  function setStat(id,v){
-    var el=document.getElementById(id);
-    if(el && typeof v==='number') el.textContent=statNum(v);
+/* ==================== 枫叶飘落 ==================== */
+function initLeaves(){
+  if(!PUBLIC_MODE) return;
+  try{ if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+  var layer=document.createElement('div');
+  layer.className='leaf-layer';
+  layer.setAttribute('aria-hidden','true');
+  var colors=['#c07a35','#a85a2b','#cfa054','#8f5a2e'];
+  var n=window.innerWidth<640?7:13;
+  for(var i=0;i<n;i++){
+    var d=document.createElement('div');
+    d.className='leaf';
+    var size=12+Math.random()*11;
+    var dur=13+Math.random()*12;
+    d.style.left=(Math.random()*100).toFixed(2)+'%';
+    d.style.width=size.toFixed(1)+'px';
+    d.style.height=size.toFixed(1)+'px';
+    d.style.animationDuration=dur.toFixed(1)+'s';
+    d.style.animationDelay=(-Math.random()*dur).toFixed(1)+'s';
+    d.style.setProperty('--leaf-o',(0.16+Math.random()*0.2).toFixed(2));
+    d.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="'+colors[i%colors.length]+'" aria-hidden="true">'+
+      '<path d="M12 2.2 14.1 7.6 18.9 6.1 16.7 10.7 21.6 12.4 16.7 14.1 18.9 18.7 14.1 17.2 12 22.6 9.9 17.2 5.1 18.7 7.3 14.1 2.4 12.4 7.3 10.7 5.1 6.1 9.9 7.6z"/></svg>';
+    layer.appendChild(d);
   }
-  function readStat(key){ return statCall('get',key); }
-  function bumpStat(key){ return statCall('hit',key).then(function(){ return statCall('get',key); }); }
-  // 需要计数就先 hit 再读；没有就先读，读到空说明服务端还没这个键，补一次 hit
-  function statShow(key,id,fresh){
-    return new Promise(function(resolve){
-      var first = fresh ? bumpStat(key) : readStat(key);
-      first.then(function(r){
-        if(r && typeof r.value==='number'){ setStat(id,r.value); resolve(true); return; }
-        return bumpStat(key).then(function(r2){
-          if(r2 && typeof r2.value==='number'){ setStat(id,r2.value); resolve(true); return; }
-          resolve(false);
-        });
-      });
-    });
-  }
-
-  var jobs=[
-    statShow('total','vsTotal',freshSess),
-    statShow('d-'+statDaily(),'vsToday',freshSess),
-    statShow('m-'+Math.floor(Date.now()/300000),'vsOnline',freshSess),
-    statShow('visitors','vsUv',!uvSeen)
-  ];
-  Promise.all(jobs).then(function(rs){
-    var ok=false;
-    for(var i=0;i<rs.length;i++){ if(rs[i]){ ok=true; break; } }
-    if(!ok) wrap.hidden=true;   // 服务不可用时整块隐藏，不显示一堆横杠
-  });
+  document.body.appendChild(layer);
 }
 
 /* ==================== 入站公告（每次打开都提示） ==================== */
@@ -472,7 +431,9 @@ function render(){
     pc.title=dirty?'本机改了内容，点「发布到 GitHub」把 data.js 传上去，网站才会更新':'当前内容和线上 data.js 一致';
   }
   $('#brandTitle').textContent=DATA.site.title||'荒野狩猎百科';
-  $('#footText').textContent=(DATA.site.footer||'')+' 本站倡导绿色游戏：拒绝外挂、修改器与卡 BUG，正常玩法进图。';
+  var ft=$('#footText');
+  ft.textContent=(DATA.site.footer||'')+' 本站倡导绿色游戏：拒绝外挂、修改器与卡 BUG，正常玩法进图。';
+  ft.style.textAlign=DATA.site.footerAlign||'';
   $$('.hnav').forEach(function(b){
     var t=b.getAttribute('data-nav');
     b.classList.toggle('active', t===VIEW.type || (t==='map' && VIEW.type==='map'));
@@ -527,7 +488,7 @@ function viewHome(){
   var h='<section class="hero"><div class="hero-inner">'+
     '<p class="eyebrow">THEHUNTER · CALL OF THE WILD</p>'+
     '<h1>荒野<span class="accent">狩猎百科</span></h1>'+
-    '<p class="lead">'+esc(DATA.site.intro||'')+'</p>'+
+    '<p class="lead"'+alignStyle(DATA.site,'intro')+'>'+esc(DATA.site.intro||'')+'</p>'+
     '<div class="stats">'+
       '<div class="stat"><b>'+DATA.maps.length+'</b><span>张地图</span></div>'+
       '<div class="stat"><b>'+totalCats+'</b><span>图鉴分类</span></div>'+
@@ -572,7 +533,7 @@ function viewSection(sec){
       '<div class="crumbs">'+(isGuide?'通用攻略':'地图百科')+'<span>/</span>'+esc(sec.region||'')+'</div>'+
       '<h1>'+esc(sec.name)+'</h1>'+
       '<div class="en">'+esc(sec.en||'')+'</div>'+
-      '<p class="desc">'+esc(sec.desc||'')+'</p>'+
+      '<p class="desc"'+alignStyle(sec,'desc')+'>'+esc(sec.desc||'')+'</p>'+
       '<div class="chips">'+
         '<span class="chip">'+sec.categories.length+' 个分类</span>'+
         '<span class="chip">'+entries(sec)+' 条记录</span>'+
@@ -584,7 +545,7 @@ function viewSection(sec){
   '</div>';
 
   h+='<section class="card tips"><h3>狩猎心得</h3>'+
-    (sec.tips?'<div class="tips-body">'+nl2br(esc(sec.tips))+'</div>':'<div class="tips-body empty">还没有记录心得，可将进图路线、蹲点思路、踩坑经验写在这里。</div>')+
+    (sec.tips?'<div class="tips-body"'+alignStyle(sec,'tips')+'>'+nl2br(esc(sec.tips))+'</div>':'<div class="tips-body empty">还没有记录心得，可将进图路线、蹲点思路、踩坑经验写在这里。</div>')+
     (ADMIN?'<button class="btn sm edit-only" data-act="edit-tips" data-sec="'+sec.id+'">编辑心得</button>':'')+
   '</section>';
 
@@ -691,6 +652,18 @@ function viewSearch(q){
 function emptyBig(msg){ return '<div class="empty big">'+esc(msg)+'</div>'; }
 
 /* ==================== 弹窗 ==================== */
+function setTextAlign(btn){
+  var bar=btn.closest('.align-bar');
+  if(!bar) return;
+  var field=bar.closest('.field');
+  var ta=field?field.querySelector('textarea'):null;
+  if(!ta) return;
+  var val=btn.getAttribute('data-align')||'left';
+  ta.setAttribute('data-align',val);
+  ta.style.textAlign=val;
+  $$('.abtn',bar).forEach(function(b){ b.classList.toggle('on', b===btn); });
+}
+
 function modal(opt){
   var root=$('#modalRoot');
   root.innerHTML='<div class="overlay"><div class="modal'+(opt.wide?' wide':'')+'">'+
@@ -708,8 +681,9 @@ function closeModal(){
   FORM_SUBMIT=null;
 }
 
-function fieldHtml(f,val){
+function fieldHtml(f,val,all){
   var v=val==null?'':val;
+  all=all||{};
   var lab='<label>'+esc(f.label)+'</label>';
   if(f.type==='image'){
     var useGh=ghReady();
@@ -728,7 +702,20 @@ function fieldHtml(f,val){
     '</div></div>';
   }
   if(f.type==='long'){
-    return '<div class="field">'+lab+'<textarea data-f="'+f.key+'" rows="'+(f.rows||3)+'" placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea></div>';
+    var cur=all[f.key+'_align']||'';
+    var bar='';
+    if(f.align){
+      var opts=[['left','左'],['center','中'],['right','右'],['justify','两端']];
+      bar='<div class="align-bar" data-align-for="'+f.key+'">'+
+        '<span>对齐</span>'+
+        opts.map(function(o){
+          return '<button type="button" class="abtn'+(cur===o[0]?' on':'')+'" data-act="align" data-align="'+o[0]+'" title="'+o[1]+'对齐">'+o[1]+'</button>';
+        }).join('')+
+      '</div>';
+    }
+    return '<div class="field">'+lab+bar+
+      '<textarea data-f="'+f.key+'" rows="'+(f.rows||3)+'" data-align="'+esc(cur)+'"'+
+      (cur?' style="text-align:'+esc(cur)+'"':'')+' placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea></div>';
   }
   if(f.type==='select'){
     var opts=(f.options||[]).map(function(o){
@@ -745,7 +732,7 @@ function fieldHtml(f,val){
 function openForm(opt){
   var fields=opt.fields||[];
   var body='<form class="form" onsubmit="return false">'+
-    fields.map(function(f){ return fieldHtml(f,(opt.values||{})[f.key]); }).join('')+
+    fields.map(function(f){ return fieldHtml(f,(opt.values||{})[f.key],opt.values||{}); }).join('')+
     (opt.extra||'')+
     '<div class="hint-line" id="formErr"></div>'+
   '</form>';
@@ -756,6 +743,9 @@ function openForm(opt){
   FORM_SUBMIT=function(){
     var out={};
     $$('[data-f]',$('#modalRoot')).forEach(function(el){ out[el.getAttribute('data-f')]=el.value.trim(); });
+    $$('#modalRoot textarea[data-f]',$('#modalRoot')).forEach(function(t){
+      out[t.getAttribute('data-f')+'_align']=t.getAttribute('data-align')||'';
+    });
     // 图片字段保留原值（不做 trim 之外的加工）
     var err=opt.onSubmit(out);
     if(err){ $('#formErr').textContent=err; return false; }
@@ -1003,11 +993,13 @@ function actEditSec(sec){
     {key:'name',label:'名称',type:'text'},
     {key:'en',label:'英文名',type:'text'},
     {key:'region',label:'地区标签',type:'text',ph:'例如：德国 / 美国 · 阿拉斯加'},
-    {key:'desc',label:'简介',type:'long',rows:4}
+    {key:'desc',label:'简介',type:'long',rows:4,align:true}
   ];
-  openForm({title:'编辑「'+sec.name+'」信息',fields:fields,values:sec,onSubmit:function(v){
+  openForm({title:'编辑「'+sec.name+'」信息',fields:fields,
+  values:{name:sec.name,en:sec.en,region:sec.region,desc:sec.desc,desc_align:sec.descAlign},
+  onSubmit:function(v){
     if(!v.name) return '名称不能为空';
-    sec.name=v.name; sec.en=v.en; sec.region=v.region; sec.desc=v.desc;
+    sec.name=v.name; sec.en=v.en; sec.region=v.region; sec.desc=v.desc; sec.descAlign=v.desc_align;
     saveLocal(); render(); toast('已保存');
   }});
 }
@@ -1018,9 +1010,10 @@ function actEditCover(sec){
 }
 function actEditTips(sec){
   openForm({title:'编辑狩猎心得',fields:[
-    {key:'tips',label:'心得内容（可换行）',type:'long',rows:8,ph:'例如：进图先补饮水点，12 点后沿河道向北……'}
-  ],values:sec,onSubmit:function(v){
-    sec.tips=v.tips; saveLocal(); render(); toast('已保存');
+    {key:'tips',label:'心得内容（可换行）',type:'long',rows:8,align:true,ph:'例如：进图先补饮水点，12 点后沿河道向北……'}
+  ],values:{tips:sec.tips,tips_align:sec.tipsAlign},onSubmit:function(v){
+    sec.tips=v.tips; sec.tipsAlign=v.tips_align;
+    saveLocal(); render(); toast('已保存');
   }});
 }
 function actAddMap(){
@@ -1180,10 +1173,12 @@ function actSettings(){
   openForm({title:'站点设置',fields:[
     {key:'title',label:'站点标题',type:'text'},
     {key:'subtitle',label:'副标题',type:'text'},
-    {key:'intro',label:'首页简介',type:'long',rows:4},
-    {key:'footer',label:'页脚版权 / 声明',type:'long',rows:3}
-  ],values:s,onSubmit:function(v){
+    {key:'intro',label:'首页简介',type:'long',rows:4,align:true},
+    {key:'footer',label:'页脚版权 / 声明',type:'long',rows:3,align:true}
+  ],values:{title:s.title,subtitle:s.subtitle,intro:s.intro,footer:s.footer,intro_align:s.introAlign,footer_align:s.footerAlign},
+  onSubmit:function(v){
     s.title=v.title||'荒野狩猎百科'; s.subtitle=v.subtitle; s.intro=v.intro; s.footer=v.footer;
+    s.introAlign=v.intro_align; s.footerAlign=v.footer_align;
     saveLocal(); render(); toast('已保存');
   }});
 }
@@ -1350,6 +1345,7 @@ document.addEventListener('click',function(e){
     case 'logout': logout(); break;
     case 'close-modal': closeModal(); break;
     case 'submit-form': if(FORM_SUBMIT) FORM_SUBMIT(); break;
+    case 'align': setTextAlign(el); break;
     case 'publish': if(!PUBLIC_MODE) publishData(); break;
     case 'theme': toggleTheme(); break;
     case 'close-notice': closeNotice(); document.removeEventListener('keydown',noticeEsc); break;
@@ -1437,7 +1433,7 @@ bindImagePickers();
 if(!PUBLIC_MODE && hasDraft){ setTimeout(function(){ toast('已读取本机草稿（发布或导出后才算真正存进网站）'); },700); }
 render();
 tickUptime();
-initVisitStats();
+initLeaves();
 if(PUBLIC_MODE) setTimeout(showNotice,620);
 
 /* 对外接口：给 admin.html 的门禁与后台用 */
@@ -1459,4 +1455,3 @@ window.WIKI={
   ready:function(){ return !!window.SITE_DATA; }
 };
 })();
-
