@@ -506,6 +506,7 @@ function viewSection(sec){
         '<span class="chip">'+entries(sec)+' 条记录</span>'+
         (ADMIN?'<button class="btn sm edit-only" data-act="edit-sec" data-sec="'+sec.id+'">编辑简介</button>':'')+
         (ADMIN?'<button class="btn sm edit-only" data-act="edit-cover" data-sec="'+sec.id+'">换封面</button>':'')+
+        (ADMIN&&!isGuide?'<button class="btn sm btn-danger edit-only" data-act="del-map" data-sec="'+sec.id+'">删除这张地图</button>':'')+
       '</div>'+
     '</div>'+
   '</div>';
@@ -963,11 +964,12 @@ function actAddMap(){
   }});
 }
 function actDelMap(sec){
-  if(!confirm('确定删除「'+sec.name+'」以及它的全部内容吗？此操作不可撤销。')) return;
+  var n=entries(sec);
+  if(!confirm('确定删除这张地图「'+sec.name+'」吗？\n它的 '+sec.categories.length+' 个分类、'+n+' 条记录会一起删掉。\n删除只改你本机数据，点「发布到 GitHub」之后线上才会消失，删除前可以先点「备份数据」。')) return;
   DATA.maps=DATA.maps.filter(function(m){ return m.id!==sec.id; });
   saveLocal();
   VIEW={type:'home',id:null,q:'',goto:null};
-  render(); toast('已删除');
+  render(); toast('已删除「'+sec.name+'」');
 }
 function actAddCat(sec){
   openForm({title:'新增分类',fields:[
