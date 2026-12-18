@@ -199,49 +199,41 @@ function initVisitStats(){
   try{
     if(sessionStorage.getItem('cotw_sess')){ freshSess=false; } else { sessionStorage.setItem('cotw_sess','1'); }
   }catch(e){}
-
-  var fail=0, done=0, SEQ=[
-    ['total','vsTotal',freshSess],
-    ['d-'+statDaily(),'vsToday',freshSess],
-    ['m-'+Math.floor(Date.now()/300000),'vsOnline',freshSess]
-  ];
-  SEQ.forEach(function(pair){
-    var key=pair[0], id=pair[1];
-    var first = pair[2] ? statCall('hit',key) : Promise.resolve(null);
-    first.then(function(){
-      return statCall('get',key);
-    }).then(function(res){
-      done++;
-      var el=document.getElementById(id);
-      if(res && typeof res.value==='number'){
-        if(el) el.textContent=statNum(res.value);
-      }else{
-        fail++;
-      }
-      if(done===SEQ.length && fail===SEQ.length){ wrap.hidden=true; }
-    });
-  });
-
-  // 访客：本机首次打开时 +1；若服务端还没有这个计数，第一次读取失败就补一次 hit
-  function showUv(v){
-    var el=document.getElementById('vsUv');
-    if(el && typeof v==='number') el.textContent=statNum(v);
-  }
-  // 访客：本机首次打开时 +1；服务端还没有这个键时，读取失败就补一次 hit
   var uvSeen=false;
   try{ uvSeen=!!localStorage.getItem('cotw_visitor'); }catch(e){}
-  function uvRead(){ return statCall('get','visitors'); }
-  function uvEnsure(){ return statCall('hit','visitors').then(uvRead); }
-  var uvFirst;
-  if(uvSeen){
-    uvFirst=uvRead();
-  }else{
-    try{ localStorage.setItem('cotw_visitor','1'); }catch(e){}
-    uvFirst=uvEnsure();
+  if(!uvSeen){ try{ localStorage.setItem('cotw_visitor','1'); }catch(e){} }
+
+  function setStat(id,v){
+    var el=document.getElementById(id);
+    if(el && typeof v==='number') el.textContent=statNum(v);
   }
-  uvFirst
-    .then(function(r){ return (r && typeof r.value==='number') ? r : uvEnsure(); })
-    .then(function(r){ if(r && typeof r.value==='number') showUv(r.value); });
+  function readStat(key){ return statCall('get',key); }
+  function bumpStat(key){ return statCall('hit',key).then(function(){ return statCall('get',key); }); }
+  // 需要计数就先 hit 再读；没有就先读，读到空说明服务端还没这个键，补一次 hit
+  function statShow(key,id,fresh){
+    return new Promise(function(resolve){
+      var first = fresh ? bumpStat(key) : readStat(key);
+      first.then(function(r){
+        if(r && typeof r.value==='number'){ setStat(id,r.value); resolve(true); return; }
+        return bumpStat(key).then(function(r2){
+          if(r2 && typeof r2.value==='number'){ setStat(id,r2.value); resolve(true); return; }
+          resolve(false);
+        });
+      });
+    });
+  }
+
+  var jobs=[
+    statShow('total','vsTotal',freshSess),
+    statShow('d-'+statDaily(),'vsToday',freshSess),
+    statShow('m-'+Math.floor(Date.now()/300000),'vsOnline',freshSess),
+    statShow('visitors','vsUv',!uvSeen)
+  ];
+  Promise.all(jobs).then(function(rs){
+    var ok=false;
+    for(var i=0;i<rs.length;i++){ if(rs[i]){ ok=true; break; } }
+    if(!ok) wrap.hidden=true;   // 服务不可用时整块隐藏，不显示一堆横杠
+  });
 }
 
 /* ==================== 入站公告（每次打开都提示） ==================== */
