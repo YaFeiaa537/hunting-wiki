@@ -3525,12 +3525,12 @@ window.SITE_DATA = {
   },
   {
    "id": "salzwiesen",
-   "name": "盐沼公园",
+   "name": "萨尔茨维森公园",
    "en": "Salzwiesen Park",
    "region": "德国 · 丹麦边境",
    "desc": "德丹边境的海岸湿地、芦苇荡与滩涂，以霰弹枪狩猎水禽为主，视野低平、掩体依赖强。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_155100_ag4k.jpg",
    "categories": [
     {
      "id": "c_mxshi86hjdig",
@@ -3753,12 +3753,12 @@ window.SITE_DATA = {
   },
   {
    "id": "alberta",
-   "name": "艾伯塔保护区",
+   "name": "阿尔伯塔狩猎保护区",
    "en": "Alberta Hunting Preserve",
    "region": "加拿大 · 艾伯塔",
    "desc": "落基山麓、草原与林地过渡带，大型有蹄类与掠食者并存（新图，百科内容待补充）。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_155021_z6rp.jpg",
    "categories": [
     {
      "id": "c_mxshi86henr9",
@@ -3981,12 +3981,12 @@ window.SITE_DATA = {
   },
   {
    "id": "scotland",
-   "name": "苏格兰保护区",
+   "name": "苏格兰狩猎保护区",
    "en": "Scotland Hunting Reserve",
    "region": "英国 · 苏格兰",
    "desc": "高地荒原、湖泊与石南坡地，红鹿与高地鸟类为主（新图，百科内容待补充）。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_154831_7fan.jpg",
    "categories": [
     {
      "id": "c_mxshi86hui1s",
