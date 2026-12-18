@@ -1843,7 +1843,7 @@ window.SITE_DATA = {
    "region": "新西兰",
    "desc": "新西兰原始森林与海岸山脊，晨雾浓重、林下能见度低，追踪与呼唤技巧用得多。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_134637_49hb.jpg",
    "categories": [
     {
      "id": "c_mxshi86gvfok",
@@ -1986,6 +1986,15 @@ window.SITE_DATA = {
        "grade": "9级 - 传奇\n10级 - 珍稀",
        "score": "251.07",
        "weight": "210kg - 240kg"
+      },
+      {
+       "sp": "范家俊",
+       "ammo": "10",
+       "hunt": "08:00 - 12:00",
+       "fur": "棕色绒毛",
+       "grade": "10",
+       "score": "20",
+       "weight": "14kg"
       }
      ]
     },
