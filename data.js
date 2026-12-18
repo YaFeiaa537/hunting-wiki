@@ -470,7 +470,7 @@ window.SITE_DATA = {
   },
   {
    "id": "medved",
-   "name": "梅德韦泰嘉-西伯利亚",
+   "name": "梅德韦泰嘉",
    "en": "Medved-Taiga National Park",
    "region": "俄罗斯 · 西伯利亚",
    "desc": "冻原与泰加林交界的极寒荒野，地形开阔、天气严酷，驯鹿与驼鹿常成群迁徙。",
@@ -698,7 +698,7 @@ window.SITE_DATA = {
   },
   {
    "id": "vurhonga",
-   "name": "乌尔霍加-非洲",
+   "name": "乌尔霍加",
    "en": "Vurhonga Savanna Reserve",
    "region": "非洲 · 稀树草原",
    "desc": "能见度极佳的稀树草原，水塘与灌木带是核心猎场，长距离狙击与水塘伏击的经典地图。",
@@ -926,7 +926,7 @@ window.SITE_DATA = {
   },
   {
    "id": "parque",
-   "name": "费尔南多庄园-南美洲",
+   "name": "费尔南多庄园",
    "en": "Parque Fernando",
    "region": "阿根廷 · 巴塔哥尼亚",
    "desc": "巴塔哥尼亚高原、林地与草甸交接，风向多变、遮挡密集，适合练习风向修正与长线跟踪。",
@@ -1154,7 +1154,7 @@ window.SITE_DATA = {
   },
   {
    "id": "yukon",
-   "name": "育空河谷-阿拉斯加",
+   "name": "育空河谷",
    "en": "Yukon Valley Nature Reserve",
    "region": "美国 · 阿拉斯加",
    "desc": "阿拉斯加河谷与雪原，昼夜与天气变化剧烈，灰熊、驼鹿等大型物种体型庞大、血量厚。",
@@ -1382,7 +1382,7 @@ window.SITE_DATA = {
   },
   {
    "id": "cuatro",
-   "name": "夸特罗科利纳斯-西班牙",
+   "name": "夸特罗科利纳斯",
    "en": "Cuatro Colinas Game Reserve",
    "region": "西班牙",
    "desc": "西班牙山地、橄榄林与石墙农田，山羊与绵羊类物种集中，坡地射击角度刁钻。",
@@ -1838,7 +1838,7 @@ window.SITE_DATA = {
   },
   {
    "id": "teawaroa",
-   "name": "蒂阿拉罗瓦-新西兰",
+   "name": "蒂阿拉罗瓦",
    "en": "Te Awaroa National Park",
    "region": "新西兰",
    "desc": "新西兰原始森林与海岸山脊，晨雾浓重、林下能见度低，追踪与呼唤技巧用得多。",
@@ -2162,7 +2162,7 @@ window.SITE_DATA = {
    "region": "墨西哥",
    "desc": "干旱峡谷、灌木与牧场地带，视线破碎、遇敌距离近，适合练近距离快速反应。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_150828_opus.jpg",
    "categories": [
     {
      "id": "c_mxshi86g0n6r",
@@ -2385,12 +2385,12 @@ window.SITE_DATA = {
   },
   {
    "id": "mississippi",
-   "name": "密西西比阿克里斯保护区",
+   "name": "密西西比",
    "en": "Mississippi Acres Preserve",
    "region": "美国 · 密西西比",
    "desc": "美国南部沼泽、湿地与农田，点位分散、水路多，水禽与鹿类资源都很丰富。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_150937_q91p.jpg",
    "categories": [
     {
      "id": "c_mxshi86gsp0q",
@@ -3297,7 +3297,7 @@ window.SITE_DATA = {
   },
   {
    "id": "sundarpatan",
-   "name": "桑达帕提-尼泊尔",
+   "name": "桑达帕坦",
    "en": "Sundarpatan Nepal Hunting Reserve",
    "region": "尼泊尔",
    "desc": "从热带低地到雪线山地的高差地图，含孟加拉虎等会主动伏击的危险物种，生存压力大。",
