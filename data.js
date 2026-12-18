@@ -3074,7 +3074,7 @@ window.SITE_DATA = {
    "region": "澳大利亚",
    "desc": "澳洲海岸、雨林与内陆旱地，物种跨度大，包含具备攻击性的危险动物。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_152505_hc0c.jpg",
    "categories": [
     {
      "id": "c_mxshi86gxdkn",
