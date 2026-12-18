@@ -926,12 +926,12 @@ window.SITE_DATA = {
   },
   {
    "id": "parque",
-   "name": "费尔南多庄园",
+   "name": "费尔南多庄园-南美洲",
    "en": "Parque Fernando",
    "region": "阿根廷 · 巴塔哥尼亚",
    "desc": "巴塔哥尼亚高原、林地与草甸交接，风向多变、遮挡密集，适合练习风向修正与长线跟踪。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_145557_rdnm.jpg",
    "categories": [
     {
      "id": "c_mxshi86gx3r5",
