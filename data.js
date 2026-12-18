@@ -3302,7 +3302,7 @@ window.SITE_DATA = {
    "region": "尼泊尔",
    "desc": "从热带低地到雪线山地的高差地图，含孟加拉虎等会主动伏击的危险物种，生存压力大。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_142633_pfrx.jpg",
    "categories": [
     {
      "id": "c_mxshi86huqtm",
