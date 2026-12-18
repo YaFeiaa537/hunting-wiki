@@ -672,6 +672,17 @@ html[data-theme="light"] .abtn.on{background:#f4e8cd;border-color:#c9a86a;color:
 .abtn.both:hover{background:rgba(211,169,94,.14);color:#f0e3c6}
 html[data-theme="light"] .abtn.both{background:#f7efdd;border-color:#c9a86a;color:#6a5526}
 
+/* ============ 地图独有标签 ============ */
+.excl-tag{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:999px;font-size:10.5px;
+  font-weight:500;letter-spacing:.02em;white-space:nowrap;vertical-align:2px;
+  color:#e6cd93;background:rgba(211,169,94,.14);border:1px solid rgba(211,169,94,.42)}
+html[data-theme="light"] .excl-tag{color:#8a6320;background:#f7ecd4;border-color:#dcc394}
+/* 勾选框 */
+.chk{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;line-height:1.5}
+.chk input[type="checkbox"]{width:16px;height:16px;accent-color:#d3a95e;cursor:pointer;flex:0 0 auto}
+.chk span{font-size:13px;color:#cfd6c9}
+html[data-theme="light"] .chk span{color:#4a4a40}
+
 /* ============ 枫叶飘落 ============ */
 .leaf-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
 .leaf{position:absolute;top:-12vh;left:0;animation-name:leafFall;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform,opacity}
