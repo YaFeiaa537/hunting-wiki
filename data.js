@@ -2618,7 +2618,7 @@ window.SITE_DATA = {
    "region": "芬兰",
    "desc": "芬兰群岛、湖岸与针叶林，小体型猎物密集，采集与露营系统的使用频率最高。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_151222_vejc.jpg",
    "categories": [
     {
      "id": "c_mxshi86g4ft4",
