@@ -680,4 +680,4 @@ html[data-theme="light"] .abtn.on{background:#f4e8cd;border-color:#c9a86a;color:
   92%{opacity:var(--leaf-o,.3)}
   100%{transform:translate3d(-8px,112vh,0) rotate(420deg);opacity:0}
 }
-@media(prefers-reduced-motion:reduce){.leaf-layer{display:none}}
+@media(prefers-reduced-motion:reduce){.leaf{animation-duration:32s !important}}
