@@ -470,12 +470,12 @@ window.SITE_DATA = {
   },
   {
    "id": "medved",
-   "name": "梅德韦-泰加",
+   "name": "梅德韦泰嘉-西伯利亚",
    "en": "Medved-Taiga National Park",
    "region": "俄罗斯 · 西伯利亚",
    "desc": "冻原与泰加林交界的极寒荒野，地形开阔、天气严酷，驯鹿与驼鹿常成群迁徙。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_145236_vxjy.jpg",
    "categories": [
     {
      "id": "c_mxshi86gfo6r",
