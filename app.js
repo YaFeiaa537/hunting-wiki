@@ -590,7 +590,15 @@ function catCard(sec,cat){
     h+='<div class="empty"><span class="eicon">✦ ✦ ✦</span>暂无条目'+(ADMIN?'，点下面的「添加条目」开始填写':'，内容正在整理中')+'</div>';
   }else{
     h+='<div class="table-wrap"><table style="min-width:'+Math.max(520,cols.length*150)+'px"><thead><tr>';
-    cols.forEach(function(c){ h+='<th'+cellStyle(cat,c)+'>'+esc(c.label)+'</th>'; });
+    var firstRow=cat.rows[0];
+    cols.forEach(function(c){
+      /* 表头跟着列设定走；该列没设定时，跟随第一行的格子，保证表头与内容对齐 */
+      var thAlign=c.align || (firstRow?(firstRow[c.k+'_align']||''):'');
+      var parts=[];
+      if(c.w) parts.push('width:'+c.w);
+      if(thAlign) parts.push('text-align:'+thAlign);
+      h+='<th'+(parts.length?' style="'+parts.join(';')+'"':'')+'>'+esc(c.label)+'</th>';
+    });
     if(ADMIN) h+='<th class="col-act">操作</th>';
     h+='</tr></thead><tbody>';
     cat.rows.forEach(function(r,i){
