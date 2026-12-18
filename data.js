@@ -2385,7 +2385,7 @@ window.SITE_DATA = {
   },
   {
    "id": "mississippi",
-   "name": "密西西比庄园",
+   "name": "密西西比阿克里斯保护区",
    "en": "Mississippi Acres Preserve",
    "region": "美国 · 密西西比",
    "desc": "美国南部沼泽、湿地与农田，点位分散、水路多，水禽与鹿类资源都很丰富。",
