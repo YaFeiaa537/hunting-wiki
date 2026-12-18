@@ -4437,12 +4437,12 @@ window.SITE_DATA = {
   },
   {
    "id": "texas",
-   "name": "德州古德奈特牧场",
+   "name": "德克萨斯狩猎保护区",
    "en": "Goodnight Ranch Texas Hunting Reserve",
    "region": "美国 · 德克萨斯",
    "desc": "德州灌木、牧场与干河谷，物种密度高，适合快速积累评分（新图，百科内容待补充）。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_154428_klrk.jpg",
    "categories": [
     {
      "id": "c_mxshi86hu6zw",
