@@ -423,7 +423,7 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 /* ============ 运行时间（顶部胶囊条） ============ */
 #upDays{font-variant-numeric:tabular-nums}
 .uptime-bar{
-  display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100% - 32px);
+  display:flex;align-items:center;flex-wrap:wrap;justify-content:center;row-gap:5px;gap:9px;width:max-content;max-width:calc(100% - 32px);
   margin:14px auto 0;padding:7px 16px 7px 13px;border-radius:999px;
   border:1px solid rgba(211,169,94,.2);
   background:linear-gradient(100deg,rgba(211,169,94,.1),rgba(211,169,94,.02) 46%,rgba(211,169,94,.07));
@@ -435,6 +435,14 @@ html[data-theme="light"] .theme-btn .ic-moon{display:block}
 .uptime-bar b{font-family:var(--serif);font-size:13.5px;font-weight:600;color:var(--gold2);letter-spacing:.02em;margin:0 1px}
 .up-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#7fc08a;animation:upPulse 2.4s ease-out infinite}
 @keyframes upPulse{0%{box-shadow:0 0 0 0 rgba(127,192,138,.45)}70%{box-shadow:0 0 0 6px rgba(127,192,138,0)}100%{box-shadow:0 0 0 0 rgba(127,192,138,0)}}
+.visit-stats{display:inline-flex;align-items:center;gap:11px;margin-left:2px;padding-left:11px;border-left:1px solid rgba(211,169,94,.2)}
+.visit-stats .vs{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.visit-stats em{font-style:normal;opacity:.72;letter-spacing:.06em}
+html[data-theme="light"] .visit-stats{border-left-color:rgba(169,125,46,.24)}
+@media(max-width:560px){
+  .visit-stats{gap:8px;padding-left:8px}
+  .visit-stats .vs-uv,.visit-stats .vs-today{display:none}
+}
 @media(max-width:560px){
   .uptime-bar{font-size:11px;letter-spacing:.04em;padding:6px 12px 6px 10px;gap:7px;margin-top:10px}
   .uptime-bar b{font-size:12.5px}
