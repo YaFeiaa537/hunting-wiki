@@ -592,9 +592,10 @@ function catCard(sec,cat){
     h+='</tr></thead><tbody>';
     cat.rows.forEach(function(r,i){
       h+='<tr>';
-      cols.forEach(function(c){
+      cols.forEach(function(c,ci){
         var v=r[c.k]==null?'':r[c.k];
         var ca=cellStyle(cat,c,r);
+        var tag=(ci===0 && r.exclusive)?'<span class="excl-tag">'+esc(sec.name)+'地图独有</span>':'';
         if(c.type==='image'){
           h+= v
             ? '<td'+ca+'><img class="thumb'+(c.big?' lg':'')+'" src="'+esc(v)+'" alt="" loading="lazy" data-lightbox="'+esc(v)+'"></td>'
@@ -602,8 +603,8 @@ function catCard(sec,cat){
         }else{
           var multi=(String(v).indexOf('\n')>=0 || c.type==='long');
           h+= v
-            ? '<td'+(multi?' class="multi"':'')+ca+'>'+nl2br(esc(v))+'</td>'
-            : '<td'+ca+'><span class="dash">—</span></td>';
+            ? '<td'+(multi?' class="multi"':'')+ca+'>'+nl2br(esc(v))+tag+'</td>'
+            : '<td'+ca+'><span class="dash">—</span>'+tag+'</td>';
         }
       });
       if(ADMIN){
@@ -741,6 +742,12 @@ function fieldHtml(f,val,all){
   var v=val==null?'':val;
   all=all||{};
   var lab='<label>'+esc(f.label)+'</label>';
+  if(f.type==='check'){
+    var on=(v===true || v==='1' || v==='true' || v===1);
+    return '<div class="field"><label class="chk"><input type="checkbox" data-f="'+f.key+'"'+(on?' checked':'')+'>'+
+      '<span>'+esc(f.label)+'</span></label>'+
+      (f.tip?'<div class="tip">'+esc(f.tip)+'</div>':'')+'</div>';
+  }
   if(f.type==='image'){
     var useGh=ghReady();
     var tipTxt=useGh
@@ -796,7 +803,9 @@ function openForm(opt){
   });
   FORM_SUBMIT=function(){
     var out={};
-    $$('[data-f]',$('#modalRoot')).forEach(function(el){ out[el.getAttribute('data-f')]=el.value.trim(); });
+    $$('[data-f]',$('#modalRoot')).forEach(function(el){
+      out[el.getAttribute('data-f')]= (el.type==='checkbox') ? (el.checked?'1':'0') : el.value.trim();
+    });
     $$('#modalRoot [data-f][data-align]',$('#modalRoot')).forEach(function(t){
       out[t.getAttribute('data-f')+'_align']=t.getAttribute('data-align')||'';
     });
@@ -1166,14 +1175,20 @@ function actDelCat(sec,cat){
   }
   saveLocal(); render(); toast('已删除分类');
 }
-function rowFields(cat){
-  return cat.columns.map(function(c){
+function rowFields(cat,sec){
+  var arr=cat.columns.map(function(c){
     return {key:c.k,label:c.label,type:c.type,align:(c.type!=='image'),alignDefault:c.align||'',valignDefault:cat.valign||''};
   });
+  arr.push({
+    key:'excl',type:'check',
+    label:'这张地图独有（勾选后图鉴里该物种会显示「'+(sec?sec.name:'这张地图')+'地图独有」标签）',
+    tip:'同一物种在多张地图都有时不用勾，只在别的地图见不到的物种才勾。'
+  });
+  return arr;
 }
 function actAddRow(sec,cat){
   openForm({title:'添加条目 · '+cat.name,
-    fields:rowFields(cat),
+    fields:rowFields(cat,sec),
     values:{},
     onSubmit:function(v){
       var row={};
@@ -1184,6 +1199,7 @@ function actAddRow(sec,cat){
           var vv=v[c.k+'_valign']||''; if(vv) row[c.k+'_valign']=vv;
         }
       });
+      if(v.excl==='1') row.exclusive=true;
       cat.rows.push(row);
       saveLocal(); render(); toast('已添加');
     }});
@@ -1191,9 +1207,12 @@ function actAddRow(sec,cat){
 function actEditRow(sec,cat,idx){
   var row=cat.rows[idx];
   if(!row) return;
+  var vals={};
+  Object.keys(row).forEach(function(k){ vals[k]=row[k]; });
+  vals.excl=row.exclusive?'1':'0';
   openForm({title:'编辑条目 · '+cat.name,
-    fields:rowFields(cat),
-    values:row,
+    fields:rowFields(cat,sec),
+    values:vals,
     onSubmit:function(v){
       cat.columns.forEach(function(c){
         row[c.k]=v[c.k]||'';
@@ -1204,6 +1223,7 @@ function actEditRow(sec,cat,idx){
           if(vv) row[c.k+'_valign']=vv; else delete row[c.k+'_valign'];
         }
       });
+      if(v.excl==='1') row.exclusive=true; else delete row.exclusive;
       saveLocal(); render(); toast('已保存');
     }});
 }
