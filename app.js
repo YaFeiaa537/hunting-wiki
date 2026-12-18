@@ -171,17 +171,18 @@ setInterval(tickUptime,1000);
 /* ==================== 枫叶飘落 ==================== */
 function initLeaves(){
   if(!PUBLIC_MODE) return;
-  try{ if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+  var reduce=false;
+  try{ reduce=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
   var layer=document.createElement('div');
   layer.className='leaf-layer';
   layer.setAttribute('aria-hidden','true');
   var colors=['#c07a35','#a85a2b','#cfa054','#8f5a2e'];
-  var n=window.innerWidth<640?7:13;
+  var n=reduce?5:(window.innerWidth<640?7:13);
   for(var i=0;i<n;i++){
     var d=document.createElement('div');
     d.className='leaf';
-    var size=12+Math.random()*11;
-    var dur=13+Math.random()*12;
+    var size=(reduce?10:12)+Math.random()*(reduce?7:11);
+    var dur=(reduce?26:13)+Math.random()*(reduce?14:12);
     d.style.left=(Math.random()*100).toFixed(2)+'%';
     d.style.width=size.toFixed(1)+'px';
     d.style.height=size.toFixed(1)+'px';
