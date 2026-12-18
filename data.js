@@ -3297,7 +3297,7 @@ window.SITE_DATA = {
   },
   {
    "id": "sundarpatan",
-   "name": "孙达帕坦",
+   "name": "桑达帕提",
    "en": "Sundarpatan Nepal Hunting Reserve",
    "region": "尼泊尔",
    "desc": "从热带低地到雪线山地的高差地图，含孟加拉虎等会主动伏击的危险物种，生存压力大。",
