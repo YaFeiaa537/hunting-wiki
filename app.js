@@ -164,6 +164,70 @@ function tickUptime(){
 }
 setInterval(tickUptime,1000);
 
+/* ==================== 访问统计（在线 / 今日 / 累计 / 访客） ==================== */
+var STAT_API='https://abacus.jasoncameron.dev/';
+var STAT_NS='yafeiaa537-hunting-wiki';
+function statNum(n){
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
+function statCall(kind,key){
+  return fetch(STAT_API+kind+'/'+STAT_NS+'/'+encodeURIComponent(key),{cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .catch(function(){ return null; });
+}
+function statDaily(){
+  var d=new Date();
+  return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);
+}
+function initVisitStats(){
+  if(!PUBLIC_MODE) return;                 // 后台自己的访问不计数
+  if(location.protocol==='file:') return;  // 本地双击预览不计数
+  var bar=document.querySelector('.uptime-bar');
+  if(!bar) return;
+  var wrap=document.createElement('span');
+  wrap.className='visit-stats';
+  wrap.title='在线＝最近 5 分钟内的访问人次；访客＝首次用这台设备打开时记 1 次';
+  wrap.innerHTML=
+    '<span class="vs vs-online"><em>在线</em><b id="vsOnline">—</b></span>'+
+    '<span class="vs vs-today"><em>今日</em><b id="vsToday">—</b></span>'+
+    '<span class="vs vs-total"><em>累计</em><b id="vsTotal">—</b></span>'+
+    '<span class="vs vs-uv"><em>访客</em><b id="vsUv">—</b></span>';
+  bar.appendChild(wrap);
+
+  // 同一次会话内刷新不重复计数；访客数只在首次用这台设备打开时 +1
+  var freshSess=true, firstEver=false;
+  try{
+    if(sessionStorage.getItem('cotw_sess')){ freshSess=false; } else { sessionStorage.setItem('cotw_sess','1'); }
+  }catch(e){}
+  try{
+    firstEver=!localStorage.getItem('cotw_visitor');
+    if(firstEver) localStorage.setItem('cotw_visitor','1');
+  }catch(e){}
+
+  var fail=0, done=0, SEQ=[
+    ['total','vsTotal',freshSess],
+    ['d-'+statDaily(),'vsToday',freshSess],
+    ['m-'+Math.floor(Date.now()/300000),'vsOnline',freshSess],
+    ['uv','vsUv',firstEver]
+  ];
+  SEQ.forEach(function(pair){
+    var key=pair[0], id=pair[1];
+    var first = pair[2] ? statCall('hit',key) : Promise.resolve(null);
+    first.then(function(){
+      return statCall('get',key);
+    }).then(function(res){
+      done++;
+      var el=document.getElementById(id);
+      if(res && typeof res.value==='number'){
+        if(el) el.textContent=statNum(res.value);
+      }else{
+        fail++;
+      }
+      if(done===SEQ.length && fail===SEQ.length){ wrap.hidden=true; }
+    });
+  });
+}
+
 /* ==================== 入站公告（每次打开都提示） ==================== */
 var NOTICE_DEFAULT={
   enabled:true,
@@ -1365,6 +1429,7 @@ bindImagePickers();
 if(!PUBLIC_MODE && hasDraft){ setTimeout(function(){ toast('已读取本机草稿（发布或导出后才算真正存进网站）'); },700); }
 render();
 tickUptime();
+initVisitStats();
 if(PUBLIC_MODE) setTimeout(showNotice,620);
 
 /* 对外接口：给 admin.html 的门禁与后台用 */
