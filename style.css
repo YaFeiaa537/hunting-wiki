@@ -334,6 +334,8 @@ body.admin .fab{display:none}
   .search-box{margin-left:auto}
   .search-box input{width:150px}
   .search-box input:focus{width:180px}
+  .header-inner{position:relative;padding-right:58px}
+  .theme-btn{position:absolute;top:11px;right:14px;margin:0}
   .layout{padding:16px 14px 50px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:12px}
   .mcover{height:96px}
