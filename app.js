@@ -327,6 +327,44 @@ function ensureCats(sec,templates,removed){
   });
 }
 
+function stripNL(s){ return String(s==null?'':s).replace(/[\r\n]+/g,''); }
+/* 旧版条目编辑用单行输入框，会把「白化\n黑化」这类换行压成「白化黑化」。
+   这里按线上 data.js 原文逐字段比对：内容相同、只少了换行的，自动补回来。 */
+function repairFlattened(draft,base){
+  if(!draft||!base) return 0;
+  var fixed=0;
+  var bSecs=(base.maps||[]).concat(base.guides||[]);
+  (draft.maps||[]).concat(draft.guides||[]).forEach(function(sec){
+    var b=null;
+    for(var i=0;i<bSecs.length;i++){ if(bSecs[i] && bSecs[i].id===sec.id){ b=bSecs[i]; break; } }
+    if(!b) return;
+    (sec.categories||[]).forEach(function(cat){
+      var bcat=null;
+      (b.categories||[]).forEach(function(x){ if(x && x.id===cat.id) bcat=x; });
+      if(!bcat || !cat.columns || !cat.rows) return;
+      var key0=cat.columns[0]?cat.columns[0].k:null;
+      if(key0==null) return;
+      cat.rows.forEach(function(row){
+        if(!row) return;
+        var brow=null;
+        (bcat.rows||[]).forEach(function(x){
+          if(x && brow==null && stripNL(x[key0])===stripNL(row[key0])) brow=x;
+        });
+        if(!brow) return;
+        cat.columns.forEach(function(c){
+          if(c.type==='image') return;
+          var v=row[c.k], bv=brow[c.k];
+          if(typeof v==='string' && typeof bv==='string' &&
+             bv.indexOf('\n')>=0 && v.indexOf('\n')<0 && stripNL(bv)===v){
+            row[c.k]=bv; fixed++;
+          }
+        });
+      });
+    });
+  });
+  return fixed;
+}
+
 function loadData(){
   // 访客页面只认 data.js，保证所有人看到的都是你发布的内容
   if(PUBLIC_MODE) return normalize(clone(SITE_DEFAULT));
@@ -342,7 +380,15 @@ function loadData(){
   if(raw){
     try{
       var d=JSON.parse(raw);
-      if(d && Array.isArray(d.maps)){ hasDraft=true; return normalize(d); }
+      if(d && Array.isArray(d.maps)){
+        hasDraft=true;
+        var dd=normalize(d);
+        try{
+          var n=repairFlattened(dd,normalize(clone(SITE_DEFAULT)));
+          if(n>0){ DATA=dd; saveLocal(); setTimeout(function(){ toast('已按线上内容补回 '+n+' 处被压平的换行'); },900); }
+        }catch(e){}
+        return dd;
+      }
     }catch(e){}
   }
   return normalize(clone(SITE_DEFAULT));
@@ -597,6 +643,7 @@ function catCard(sec,cat){
       var parts=[];
       if(c.w) parts.push('width:'+c.w);
       if(thAlign) parts.push('text-align:'+thAlign);
+      parts.push('vertical-align:middle');
       h+='<th'+(parts.length?' style="'+parts.join(';')+'"':'')+'>'+esc(c.label)+'</th>';
     });
     if(ADMIN) h+='<th class="col-act">操作</th>';
@@ -1201,7 +1248,9 @@ function actDelCat(sec,cat){
 }
 function rowFields(cat,sec){
   var arr=cat.columns.map(function(c){
-    return {key:c.k,label:c.label,type:c.type,align:(c.type!=='image'),alignDefault:c.align||'',valignDefault:cat.valign||''};
+    /* 文字列用多行输入框：这样「白化/黑化/白色亚种」这类换行内容不会被压成一行 */
+    if(c.type==='image') return {key:c.k,label:c.label,type:'image'};
+    return {key:c.k,label:c.label,type:'long',rows:2,align:true,alignDefault:c.align||'',valignDefault:cat.valign||''};
   });
   arr.push({
     key:'excl',type:'check',
