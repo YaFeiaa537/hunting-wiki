@@ -22,9 +22,10 @@ var VALIGN_MAP={'':'' ,'上':'top','顶部':'top','top':'top','中':'middle','�
 function cellStyle(cat,c,row){
   var s=[];
   var al=(row && c && row[c.k+'_align']) || (c&&c.align) || '';
+  var va=(row && c && row[c.k+'_valign']) || (cat&&cat.valign) || '';
   if(c&&c.w) s.push('width:'+c.w);
   if(al) s.push('text-align:'+al);
-  if(cat&&cat.valign) s.push('vertical-align:'+cat.valign);
+  if(va) s.push('vertical-align:'+va);
   return s.length?' style="'+s.join(';')+'"':'';
 }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -678,6 +679,29 @@ function setTextAlign(btn){
   $$('.abtn',bar).forEach(function(b){ b.classList.toggle('on', b===btn); });
 }
 
+/* 竖向对齐（顶部 / 居中 / 底部），并支持一键横竖居中 */
+function setVAlign(btn){
+  var field=btn.closest('.field');
+  if(!field) return;
+  var el=field.querySelector('textarea[data-f],input[data-f]');
+  if(!el) return;
+  var v=btn.getAttribute('data-valign')||'';
+  var h=btn.getAttribute('data-halign')||'';
+  if(h){
+    el.setAttribute('data-align',h); el.style.textAlign=h;
+    el.setAttribute('data-valign','middle'); v='middle';
+  }else{
+    el.setAttribute('data-valign',v);
+  }
+  var hbar=field.querySelector('.align-bar[data-h="1"]');
+  if(hbar) $$('.abtn',hbar).forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-align')===el.getAttribute('data-align')); });
+  var vbar=field.querySelector('.align-bar[data-v="1"]');
+  if(vbar) $$('.vbtn',vbar).forEach(function(b){
+    if(b.hasAttribute('data-halign')) b.classList.remove('on');
+    else b.classList.toggle('on', b.getAttribute('data-valign')===v);
+  });
+}
+
 function modal(opt){
   var root=$('#modalRoot');
   root.innerHTML='<div class="overlay"><div class="modal'+(opt.wide?' wide':'')+'">'+
@@ -695,14 +719,22 @@ function closeModal(){
   FORM_SUBMIT=null;
 }
 
-function alignBar(key,cur){
+function alignBar(key,cur,curV){
   if(!key) return '';
   var opts=[['left','左'],['center','中'],['right','右'],['justify','两端']];
-  return '<div class="align-bar" data-align-for="'+key+'">'+
-    '<span>对齐</span>'+
+  var vopts=[['top','上'],['middle','中'],['bottom','下']];
+  return '<div class="align-bar" data-h="1" data-align-for="'+key+'">'+
+    '<span>横向</span>'+
     opts.map(function(o){
       return '<button type="button" class="abtn'+(cur===o[0]?' on':'')+'" data-act="align" data-align="'+o[0]+'" title="'+o[1]+'对齐">'+o[1]+'</button>';
     }).join('')+
+  '</div>'+
+  '<div class="align-bar" data-v="1">'+
+    '<span>竖向</span>'+
+    vopts.map(function(o){
+      return '<button type="button" class="abtn vbtn'+(curV===o[0]?' on':'')+'" data-act="valign" data-valign="'+o[0]+'" title="文字靠'+o[1]+'">'+o[1]+'</button>';
+    }).join('')+
+    '<button type="button" class="abtn vbtn both" data-act="valign" data-valign="middle" data-halign="center" title="横向居中 + 竖向居中">横竖居中</button>'+
   '</div>';
 }
 function fieldHtml(f,val,all){
@@ -727,8 +759,9 @@ function fieldHtml(f,val,all){
   }
   if(f.type==='long'){
     var cur=all[f.key+'_align']||f.alignDefault||'';
-    return '<div class="field">'+lab+(f.align?alignBar(f.key,cur):'')+
-      '<textarea data-f="'+f.key+'" rows="'+(f.rows||3)+'" data-align="'+esc(cur)+'"'+
+    var curv=all[f.key+'_valign']||'';
+    return '<div class="field">'+lab+(f.align?alignBar(f.key,cur,curv):'')+
+      '<textarea data-f="'+f.key+'" rows="'+(f.rows||3)+'" data-align="'+esc(cur)+'" data-valign="'+esc(curv)+'"'+
       (cur?' style="text-align:'+esc(cur)+'"':'')+' placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea></div>';
   }
   if(f.type==='select'){
@@ -742,8 +775,9 @@ function fieldHtml(f,val,all){
   }
   if(f.align){
     var cur2=all[f.key+'_align']||f.alignDefault||'';
-    return '<div class="field">'+lab+alignBar(f.key,cur2)+
-      '<input data-f="'+f.key+'" type="text" value="'+esc(v)+'" data-align="'+esc(cur2)+'"'+
+    var curv2=all[f.key+'_valign']||f.valignDefault||'';
+    return '<div class="field">'+lab+alignBar(f.key,cur2,curv2)+
+      '<input data-f="'+f.key+'" type="text" value="'+esc(v)+'" data-align="'+esc(cur2)+'" data-valign="'+esc(curv2)+'"'+
       (cur2?' style="text-align:'+esc(cur2)+'"':'')+' placeholder="'+esc(f.ph||'')+'"></div>';
   }
   return '<div class="field">'+lab+'<input data-f="'+f.key+'" type="text" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'"></div>';
@@ -765,6 +799,9 @@ function openForm(opt){
     $$('[data-f]',$('#modalRoot')).forEach(function(el){ out[el.getAttribute('data-f')]=el.value.trim(); });
     $$('#modalRoot [data-f][data-align]',$('#modalRoot')).forEach(function(t){
       out[t.getAttribute('data-f')+'_align']=t.getAttribute('data-align')||'';
+    });
+    $$('#modalRoot [data-f][data-valign]',$('#modalRoot')).forEach(function(t){
+      out[t.getAttribute('data-f')+'_valign']=t.getAttribute('data-valign')||'';
     });
     // 图片字段保留原值（不做 trim 之外的加工）
     var err=opt.onSubmit(out);
@@ -1131,7 +1168,7 @@ function actDelCat(sec,cat){
 }
 function rowFields(cat){
   return cat.columns.map(function(c){
-    return {key:c.k,label:c.label,type:c.type,align:(c.type!=='image'),alignDefault:c.align||''};
+    return {key:c.k,label:c.label,type:c.type,align:(c.type!=='image'),alignDefault:c.align||'',valignDefault:cat.valign||''};
   });
 }
 function actAddRow(sec,cat){
@@ -1142,7 +1179,10 @@ function actAddRow(sec,cat){
       var row={};
       cat.columns.forEach(function(c){
         row[c.k]=v[c.k]||'';
-        if(c.type!=='image'){ var a=v[c.k+'_align']||''; if(a) row[c.k+'_align']=a; }
+        if(c.type!=='image'){
+          var a=v[c.k+'_align']||''; if(a) row[c.k+'_align']=a;
+          var vv=v[c.k+'_valign']||''; if(vv) row[c.k+'_valign']=vv;
+        }
       });
       cat.rows.push(row);
       saveLocal(); render(); toast('已添加');
@@ -1160,6 +1200,8 @@ function actEditRow(sec,cat,idx){
         if(c.type!=='image'){
           var a=v[c.k+'_align']||'';
           if(a) row[c.k+'_align']=a; else delete row[c.k+'_align'];
+          var vv=v[c.k+'_valign']||'';
+          if(vv) row[c.k+'_valign']=vv; else delete row[c.k+'_valign'];
         }
       });
       saveLocal(); render(); toast('已保存');
@@ -1393,6 +1435,7 @@ document.addEventListener('click',function(e){
     case 'close-modal': closeModal(); break;
     case 'submit-form': if(FORM_SUBMIT) FORM_SUBMIT(); break;
     case 'align': setTextAlign(el); break;
+    case 'valign': setVAlign(el); break;
     case 'publish': if(!PUBLIC_MODE) publishData(); break;
     case 'theme': toggleTheme(); break;
     case 'close-notice': closeNotice(); document.removeEventListener('keydown',noticeEsc); break;
