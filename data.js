@@ -238,7 +238,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "layton",
@@ -466,7 +467,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "medved",
@@ -694,7 +696,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "vurhonga",
@@ -922,7 +925,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "parque",
@@ -1150,7 +1154,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "yukon",
@@ -1378,7 +1383,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "cuatro",
@@ -1606,11 +1612,12 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "silverridge",
-   "name": "银岭峰-美国",
+   "name": "银岭峰",
    "en": "Silver Ridge Peaks",
    "region": "美国 · 科罗拉多",
    "desc": "高海拔山脉与山谷，垂直落差大，需要长距离弹道与高倍镜支撑，适合练远程狙。",
@@ -1834,7 +1841,9 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true,
+   "descAlign": ""
   },
   {
    "id": "teawaroa",
@@ -2522,7 +2531,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "mississippi",
@@ -2750,7 +2760,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "revontuli",
@@ -2978,7 +2989,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "newengland",
@@ -3206,7 +3218,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "emerald",
@@ -3434,7 +3447,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "sundarpatan",
@@ -3662,7 +3676,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "salzwiesen",
@@ -3890,7 +3905,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "alberta",
@@ -4118,7 +4134,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "scotland",
@@ -4346,7 +4363,8 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
   },
   {
    "id": "peru",
@@ -4574,7 +4592,9 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "descAlign": "",
+   "pending": true
   },
   {
    "id": "texas",
@@ -4802,7 +4822,237 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ]
+   ],
+   "pending": true
+  },
+  {
+   "id": "m_mxswrmda8a15",
+   "name": "东北",
+   "en": "dongbei",
+   "region": "东北-辽宁",
+   "desc": "东北牛逼",
+   "tips": "",
+   "cover": "",
+   "categories": [
+    {
+     "id": "c_mxswrmdabjfa",
+     "icon": "猎",
+     "name": "狩猎百科",
+     "note": "物种、适配子弹、狩猎时间、稀有毛色、出钻等级与分数、体重范围",
+     "columns": [
+      {
+       "k": "sp",
+       "label": "物种",
+       "type": "text",
+       "w": "12%"
+      },
+      {
+       "k": "ammo",
+       "label": "适配子弹",
+       "type": "text",
+       "w": "9%"
+      },
+      {
+       "k": "hunt",
+       "label": "狩猎时间",
+       "type": "text",
+       "w": "11%"
+      },
+      {
+       "k": "fur",
+       "label": "稀有毛色",
+       "type": "long",
+       "rows": 9,
+       "w": "26%"
+      },
+      {
+       "k": "grade",
+       "label": "出钻等级",
+       "type": "long",
+       "rows": 4,
+       "w": "18%"
+      },
+      {
+       "k": "score",
+       "label": "出钻分数",
+       "type": "text",
+       "w": "11%"
+      },
+      {
+       "k": "weight",
+       "label": "最大体重范围",
+       "type": "text",
+       "w": "13%"
+      }
+     ],
+     "rows": []
+    },
+    {
+     "id": "c_mxswrmdael7g",
+     "icon": "图",
+     "name": "分布图",
+     "note": "物资、动物、水源等分布示意图，点缩略图可放大查看",
+     "columns": [
+      {
+       "k": "name",
+       "label": "图名",
+       "type": "text",
+       "w": "18%"
+      },
+      {
+       "k": "note",
+       "label": "说明",
+       "type": "long",
+       "w": "34%"
+      },
+      {
+       "k": "img",
+       "label": "图片",
+       "type": "image",
+       "big": true,
+       "w": "48%"
+      }
+     ],
+     "rows": []
+    },
+    {
+     "id": "c_mxswrmdacxd2",
+     "icon": "械",
+     "name": "推荐武器与装备",
+     "note": "本图好用的枪械、弹药、瞄具与配件",
+     "columns": [
+      {
+       "k": "name",
+       "label": "名称",
+       "type": "text"
+      },
+      {
+       "k": "type",
+       "label": "类型",
+       "type": "text"
+      },
+      {
+       "k": "target",
+       "label": "适用目标",
+       "type": "text"
+      },
+      {
+       "k": "note",
+       "label": "说明",
+       "type": "long"
+      },
+      {
+       "k": "img",
+       "label": "图片",
+       "type": "image"
+      }
+     ],
+     "rows": []
+    },
+    {
+     "id": "c_mxswrmdaa2eh",
+     "icon": "位",
+     "name": "关键点位",
+     "note": "前哨站、观景台、帐篷与动物聚集点",
+     "columns": [
+      {
+       "k": "name",
+       "label": "点位名称",
+       "type": "text"
+      },
+      {
+       "k": "pos",
+       "label": "坐标",
+       "type": "text"
+      },
+      {
+       "k": "type",
+       "label": "类型",
+       "type": "text"
+      },
+      {
+       "k": "note",
+       "label": "说明",
+       "type": "long"
+      },
+      {
+       "k": "img",
+       "label": "截图",
+       "type": "image"
+      }
+     ],
+     "rows": []
+    },
+    {
+     "id": "c_mxswrmdap7c1",
+     "icon": "色",
+     "name": "稀有毛色图鉴",
+     "note": "各稀有毛色的外观对照图（文字名单见「狩猎百科」）",
+     "columns": [
+      {
+       "k": "animal",
+       "label": "动物",
+       "type": "text"
+      },
+      {
+       "k": "fur",
+       "label": "毛色",
+       "type": "text"
+      },
+      {
+       "k": "rare",
+       "label": "稀有度",
+       "type": "text"
+      },
+      {
+       "k": "note",
+       "label": "说明",
+       "type": "long"
+      },
+      {
+       "k": "img",
+       "label": "图片",
+       "type": "image"
+      }
+     ],
+     "rows": []
+    },
+    {
+     "id": "c_mxswrmda8zaf",
+     "icon": "务",
+     "name": "任务与成就",
+     "note": "主线任务、支线与成就的达成条件",
+     "columns": [
+      {
+       "k": "name",
+       "label": "任务 / 成就",
+       "type": "text"
+      },
+      {
+       "k": "type",
+       "label": "类型",
+       "type": "text"
+      },
+      {
+       "k": "req",
+       "label": "要求",
+       "type": "text"
+      },
+      {
+       "k": "reward",
+       "label": "奖励",
+       "type": "text"
+      },
+      {
+       "k": "note",
+       "label": "提示",
+       "type": "long"
+      }
+     ],
+     "rows": []
+    }
+   ],
+   "pending": true
   }
  ],
  "guides": [
