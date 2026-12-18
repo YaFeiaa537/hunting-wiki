@@ -171,7 +171,7 @@ function statNum(n){
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 }
 function statCall(kind,key){
-  return fetch(STAT_API+kind+'/'+STAT_NS+'/'+encodeURIComponent(key),{cache:'no-store'})
+  return fetch(STAT_API+kind+'/'+STAT_NS+'/'+encodeURIComponent(key),{cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit'})
     .then(function(r){ return r.ok ? r.json() : null; })
     .catch(function(){ return null; });
 }
