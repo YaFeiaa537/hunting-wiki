@@ -15,6 +15,17 @@ function alignStyle(obj,key){
   var a=obj?obj[key+'Align']:'';
   return (a==='left'||a==='center'||a==='right'||a==='justify')?' style="text-align:'+a+'"':'';
 }
+/* 表格单元格对齐：列水平对齐 + 整表垂直对齐 */
+var ALIGN_MAP={'左':'left','左对齐':'left','left':'left','中':'center','居中':'center','center':'center','右':'right','右对齐':'right','right':'right','两端':'justify','justify':'justify'};
+var ALIGN_CN={left:'左',center:'中',right:'右',justify:'两端'};
+var VALIGN_MAP={'':'' ,'上':'top','顶部':'top','top':'top','中':'middle','居中':'middle','middle':'middle','下':'bottom','底部':'bottom','bottom':'bottom'};
+function cellStyle(cat,c){
+  var s=[];
+  if(c&&c.w) s.push('width:'+c.w);
+  if(c&&c.align) s.push('text-align:'+c.align);
+  if(cat&&cat.valign) s.push('vertical-align:'+cat.valign);
+  return s.length?' style="'+s.join(';')+'"':'';
+}
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function uid(p){ return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function toast(msg){
@@ -574,22 +585,23 @@ function catCard(sec,cat){
     h+='<div class="empty"><span class="eicon">✦ ✦ ✦</span>暂无条目'+(ADMIN?'，点下面的「添加条目」开始填写':'，内容正在整理中')+'</div>';
   }else{
     h+='<div class="table-wrap"><table style="min-width:'+Math.max(520,cols.length*150)+'px"><thead><tr>';
-    cols.forEach(function(c){ h+='<th'+(c.w?' style="width:'+c.w+'"':'')+'>'+esc(c.label)+'</th>'; });
+    cols.forEach(function(c){ h+='<th'+cellStyle(cat,c)+'>'+esc(c.label)+'</th>'; });
     if(ADMIN) h+='<th class="col-act">操作</th>';
     h+='</tr></thead><tbody>';
     cat.rows.forEach(function(r,i){
       h+='<tr>';
       cols.forEach(function(c){
         var v=r[c.k]==null?'':r[c.k];
+        var ca=cellStyle(cat,c);
         if(c.type==='image'){
           h+= v
-            ? '<td><img class="thumb'+(c.big?' lg':'')+'" src="'+esc(v)+'" alt="" loading="lazy" data-lightbox="'+esc(v)+'"></td>'
-            : '<td><span class="dash">—</span></td>';
+            ? '<td'+ca+'><img class="thumb'+(c.big?' lg':'')+'" src="'+esc(v)+'" alt="" loading="lazy" data-lightbox="'+esc(v)+'"></td>'
+            : '<td'+ca+'><span class="dash">—</span></td>';
         }else{
           var multi=(String(v).indexOf('\n')>=0 || c.type==='long');
           h+= v
-            ? '<td'+(multi?' class="multi"':'')+'>'+nl2br(esc(v))+'</td>'
-            : '<td><span class="dash">—</span></td>';
+            ? '<td'+(multi?' class="multi"':'')+ca+'>'+nl2br(esc(v))+'</td>'
+            : '<td'+ca+'><span class="dash">—</span></td>';
         }
       });
       if(ADMIN){
@@ -1043,17 +1055,23 @@ function actAddCat(sec){
     {key:'icon',label:'图标（一个字）',type:'text',ph:'兽'},
     {key:'note',label:'副标题说明',type:'text',ph:'这个分类收录什么'},
     {key:'cols',label:'列名（用逗号分隔，最后一列可为图片）',type:'long',rows:2,ph:'名称,坐标,说明'},
-    {key:'hasImg',label:'是否包含图片列',type:'select',options:[{value:'0',label:'不包含'},{value:'1',label:'包含（最后一列）'}]}
-  ],values:{hasImg:'0'},onSubmit:function(v){
+    {key:'hasImg',label:'是否包含图片列',type:'select',options:[{value:'0',label:'不包含'},{value:'1',label:'包含（最后一列）'}]},
+    {key:'colAlign',label:'每列文字对齐（从左到右，逗号分隔：左/中/右）',type:'text',ph:'例如：左,中,中,左（留空即默认左对齐）'},
+    {key:'valign',label:'文字在格子里垂直位置',type:'select',options:[{value:'',label:'默认（靠上）'},{value:'middle',label:'居中（多行更好看）'},{value:'bottom',label:'靠下'}]}
+  ],values:{hasImg:'0',valign:''},onSubmit:function(v){
     if(!v.name) return '分类名称不能为空';
     var labels=String(v.cols||'').split(/[,，\n]/).map(function(s){ return s.trim(); }).filter(Boolean);
     if(!labels.length) labels=['名称','说明'];
+    var als=String(v.colAlign||'').split(/[,，\n]/).map(function(s){
+      s=s.trim(); return ALIGN_MAP[String(s).toLowerCase()]||ALIGN_MAP[s]||'';
+    });
     var hasImg=v.hasImg==='1';
     if(hasImg) labels.push('图片');
     var columns=labels.map(function(label,i){
-      return {k:'c'+i,label:label,type:(hasImg && i===labels.length-1)?'image':'text'};
+      return {k:'c'+i,label:label,type:(hasImg && i===labels.length-1)?'image':'text',align:als[i]||''};
     });
-    sec.categories.push({id:uid('c'),icon:v.icon||'◆',name:v.name,note:v.note,columns:columns,rows:[]});
+    sec.categories.push({id:uid('c'),icon:v.icon||'◆',name:v.name,note:v.note,columns:columns,rows:[],
+      valign:VALIGN_MAP[String(v.valign||'').toLowerCase()]||VALIGN_MAP[v.valign]||''});
     saveLocal(); render(); toast('已新增分类');
   }});
 }
@@ -1064,17 +1082,23 @@ function actEditCat(sec,cat){
     {key:'icon',label:'图标（一个字）',type:'text'},
     {key:'note',label:'副标题说明',type:'text'},
     {key:'cols',label:'列名（逗号分隔，注意：改列会按位置重新对应已有内容）',type:'long',rows:2},
-    {key:'hasImg',label:'最后一列是否图片',type:'select',options:[{value:'0',label:'否'},{value:'1',label:'是'}]}
-  ],values:{name:cat.name,icon:cat.icon,note:cat.note,cols:labels,hasImg:(cat.columns.some(function(c){return c.type==='image';})?'1':'0')},
+    {key:'hasImg',label:'最后一列是否图片',type:'select',options:[{value:'0',label:'否'},{value:'1',label:'是'}]},
+    {key:'colAlign',label:'每列文字对齐（从左到右，逗号分隔：左/中/右）',type:'text',ph:'例如：左,中,中,左（留空或写“左”即默认）'},
+    {key:'valign',label:'文字在格子里垂直位置',type:'select',options:[{value:'',label:'默认（靠上）'},{value:'middle',label:'居中（多行更好看）'},{value:'bottom',label:'靠下'}]}
+  ],values:{name:cat.name,icon:cat.icon,note:cat.note,cols:labels,hasImg:(cat.columns.some(function(c){return c.type==='image';})?'1':'0'),
+    colAlign:cat.columns.map(function(c){ return ALIGN_CN[c.align]||''; }).join(','),valign:cat.valign||''},
   onSubmit:function(v){
     if(!v.name) return '分类名称不能为空';
     var labs=String(v.cols||'').split(/[,，\n]/).map(function(s){ return s.trim(); }).filter(Boolean);
     if(!labs.length) return '至少需要一列';
+    var als=String(v.colAlign||'').split(/[,，\n]/).map(function(s){
+      s=s.trim(); return ALIGN_MAP[String(s).toLowerCase()]||ALIGN_MAP[s]||'';
+    });
     var hasImg=v.hasImg==='1';
     if(hasImg) labs=labs.filter(function(s){ return s!=='图片'; }).concat(['图片']);
     var old=cat.columns;
     var columns=labs.map(function(label,i){
-      return {k:'c'+i,label:label,type:(hasImg && i===labs.length-1)?'image':'text'};
+      return {k:'c'+i,label:label,type:(hasImg && i===labs.length-1)?'image':'text',align:als[i]||''};
     });
     cat.rows=cat.rows.map(function(r){
       var row={};
@@ -1084,6 +1108,7 @@ function actEditCat(sec,cat){
       return row;
     });
     cat.name=v.name; cat.icon=v.icon||'◆'; cat.note=v.note; cat.columns=columns;
+    cat.valign=VALIGN_MAP[String(v.valign||'').toLowerCase()]||VALIGN_MAP[v.valign]||'';
     saveLocal(); render(); toast('分类已更新');
   }});
 }
