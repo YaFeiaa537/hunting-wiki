@@ -698,12 +698,12 @@ window.SITE_DATA = {
   },
   {
    "id": "vurhonga",
-   "name": "乌尔霍加稀树草原-非洲",
+   "name": "乌尔霍加-非洲",
    "en": "Vurhonga Savanna Reserve",
    "region": "非洲 · 稀树草原",
    "desc": "能见度极佳的稀树草原，水塘与灌木带是核心猎场，长距离狙击与水塘伏击的经典地图。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_145916_jrh4.jpg",
    "categories": [
     {
      "id": "c_mxshi86g6rp2",
