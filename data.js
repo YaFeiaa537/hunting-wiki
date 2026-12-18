@@ -1382,12 +1382,12 @@ window.SITE_DATA = {
   },
   {
    "id": "cuatro",
-   "name": "夸特罗科利纳斯",
+   "name": "夸特罗科利纳斯-西班牙",
    "en": "Cuatro Colinas Game Reserve",
    "region": "西班牙",
    "desc": "西班牙山地、橄榄林与石墙农田，山羊与绵羊类物种集中，坡地射击角度刁钻。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_145725_36q6.jpg",
    "categories": [
     {
      "id": "c_mxshi86ggn49",
