@@ -1610,12 +1610,12 @@ window.SITE_DATA = {
   },
   {
    "id": "silverridge",
-   "name": "银岭峰",
+   "name": "银岭峰-美国",
    "en": "Silver Ridge Peaks",
    "region": "美国 · 科罗拉多",
    "desc": "高海拔山脉与山谷，垂直落差大，需要长距离弹道与高倍镜支撑，适合练远程狙。",
    "tips": "",
-   "cover": "",
+   "cover": "https://raw.githubusercontent.com/YaFeiaa537/hunting-wiki/main/assets/img_20261218_150119_9jmm.jpg",
    "categories": [
     {
      "id": "c_mxshi86gifhz",
