@@ -496,7 +496,8 @@ function render(){
   ft.style.textAlign=DATA.site.footerAlign||'';
   $$('.hnav').forEach(function(b){
     var t=b.getAttribute('data-nav');
-    b.classList.toggle('active', t===VIEW.type || (t==='map' && VIEW.type==='map'));
+    var vt=VIEW.type;
+    b.classList.toggle('active', t===vt || (t==='map' && vt==='map') || (t==='map' && vt==='cat' && !isGuideView()) || (t==='guides' && vt==='cat' && isGuideView()));
   });
   renderSide();
   renderMain();
@@ -508,16 +509,35 @@ function renderSide(){
   h+='<div class="nav-group-title"><span>地图 · '+DATA.maps.length+'</span></div>';
   DATA.maps.forEach(function(m){
     h+=navBtn('map',m.name,m.id,entries(m));
+    h+=subNav(m);
   });
   if(ADMIN) h+='<button class="nav-add edit-only" data-act="add-map">＋ 新增地图</button>';
   h+='<div class="nav-group-title"><span>攻略</span></div>';
   DATA.guides.forEach(function(g){
     h+=navBtn('guides',g.name,g.id,entries(g));
+    h+=subNav(g);
   });
   $('#sideNav').innerHTML=h;
 }
+/* 当前打开的地图/攻略，在侧栏展开它的分类子菜单 */
+function subNav(sec){
+  var open=(VIEW.type==='map'||VIEW.type==='cat') && VIEW.id===sec.id;
+  if(!open || !sec.categories || !sec.categories.length) return '';
+  var h='<div class="nav-sub">';
+  sec.categories.forEach(function(c){
+    var on=VIEW.type==='cat' && VIEW.cid===c.id;
+    h+='<button class="nav-subitem'+(on?' active':'')+'" data-nav="cat" data-id="'+sec.id+'" data-cat="'+c.id+'">'+
+      '<span class="ns-name">'+esc(c.name)+'</span>'+
+      '<span class="cnt">'+(c.rows?c.rows.length:0)+'</span>'+
+    '</button>';
+  });
+  h+='</div>';
+  return h;
+}
 function navBtn(type,label,id,cnt){
-  var active = (type===VIEW.type && (type==='home' || id===VIEW.id));
+  var vt=VIEW.type;
+  var sameSec=(vt==='cat' && (type==='map'||type==='guides'));
+  var active = ((type===vt) || sameSec) && (type==='home' ? vt==='home' : id===VIEW.id);
   return '<button class="nav-item'+(active?' active':'')+'" data-nav="'+type+'"'+(id?' data-id="'+id+'"':'')+'>'+
     '<span class="nav-name">'+esc(label)+'</span>'+
     (cnt!==''&&cnt!==null?'<span class="cnt">'+cnt+'</span>':'')+
@@ -526,7 +546,11 @@ function navBtn(type,label,id,cnt){
 
 function renderMain(){
   var h='';
-  if(VIEW.type==='map' || VIEW.type==='guides'){
+  if(VIEW.type==='cat'){
+    var s2=findSec(VIEW.id);
+    var c2=s2?findCat(s2,VIEW.cid):null;
+    h = (s2&&c2) ? viewCat(s2,c2) : emptyBig('没有找到这个分类');
+  }else if(VIEW.type==='map' || VIEW.type==='guides'){
     var sec=findSec(VIEW.id);
     h = sec ? viewSection(sec) : emptyBig('没有找到这个页面');
   }else if(VIEW.type==='search'){
@@ -540,6 +564,16 @@ function renderMain(){
     VIEW.goto=null;
     if(target) setTimeout(function(){ target.scrollIntoView({behavior:'smooth',block:'start'}); },80);
   }
+}
+function findCat(sec,id){
+  if(!sec||!sec.categories) return null;
+  for(var i=0;i<sec.categories.length;i++){ if(sec.categories[i].id===id) return sec.categories[i]; }
+  return null;
+}
+function isGuideView(){
+  if(VIEW.type!=='cat' && VIEW.type!=='guides') return false;
+  var s=findSec(VIEW.id);
+  return !!(s && DATA.guides.indexOf(s)>=0);
 }
 
 function viewHome(){
@@ -612,17 +646,95 @@ function viewSection(sec){
     (ADMIN?'<button class="btn sm edit-only" data-act="edit-tips" data-sec="'+sec.id+'">编辑心得</button>':'')+
   '</section>';
 
-  sec.categories.forEach(function(c){
-    h+=catCard(sec,c);
-  });
+  h+='<div class="sec-head" style="margin-top:26px"><h2>'+(isGuide?'攻略分类':'百科分类')+'</h2>'+
+    '<p>点开任意分类进入单独页面，一页只看一类，翻起来更清爽</p></div>';
+  h+='<div class="cat-grid">'+sec.categories.map(function(c){ return catTile(sec,c); }).join('')+'</div>';
   if(ADMIN) h+='<div class="add-cat edit-only"><button class="btn" data-act="add-cat" data-sec="'+sec.id+'">＋ 新增分类</button></div>';
   return h;
 }
 
-function catCard(sec,cat){
+/* 分类卡片（地图页里作为入口，点开进入分类单独页面） */
+function catTile(sec,cat){
+  var n=cat.rows?cat.rows.length:0;
+  return '<article class="cat-tile" data-nav="cat" data-id="'+sec.id+'" data-cat="'+cat.id+'">'+
+    '<div class="ct-icon">'+esc(cat.icon||'◆')+'</div>'+
+    '<div class="ct-body">'+
+      '<h3>'+esc(cat.name)+'</h3>'+
+      '<p>'+esc(cat.note||'')+'</p>'+
+    '</div>'+
+    '<span class="ct-cnt">'+n+' 条</span>'+
+    '<span class="ct-arrow">›</span>'+
+  '</article>';
+}
+
+/* 分类单独页面 */
+function viewCat(sec,cat){
+  var isGuide=DATA.guides.indexOf(sec)>=0;
+  var h='<div class="cat-page-head">'+
+    '<div class="crumbs">'+
+      '<button class="crumb-link" data-nav="'+(isGuide?'guides':'map')+'" data-id="'+sec.id+'">'+(isGuide?'攻略':'地图百科')+'</button>'+
+      '<span>/</span>'+
+      '<button class="crumb-link" data-nav="'+(isGuide?'guides':'map')+'" data-id="'+sec.id+'">'+esc(sec.name)+'</button>'+
+      '<span>/</span><span class="crumb-now">'+esc(cat.name)+'</span>'+
+    '</div>'+
+    '<div class="cph-title"><span class="cph-icon">'+esc(cat.icon||'◆')+'</span>'+
+      '<h1>'+esc(cat.name)+'</h1>'+
+      '<span class="badge">'+(cat.rows?cat.rows.length:0)+' 条</span></div>'+
+    (cat.note?'<p class="cph-note">'+esc(cat.note)+'</p>':'')+
+  '</div>';
+
+  h+=catCard(sec,cat,true);
+  h+=pager(sec,cat);
+  return h;
+}
+
+/* 上一页 / 下一页：按当前分区所有分类的顺序翻 */
+function catSeq(sec){
+  var pool=DATA.guides.indexOf(sec)>=0?DATA.guides:DATA.maps;
+  var out=[];
+  pool.forEach(function(s){
+    (s.categories||[]).forEach(function(c){ out.push({sec:s,cat:c}); });
+  });
+  return out;
+}
+function pager(sec,cat){
+  var seq=catSeq(sec), i=-1;
+  seq.forEach(function(x,k){ if(x.sec.id===sec.id && x.cat.id===cat.id) i=k; });
+  var prev=i>0?seq[i-1]:null;
+  var next=(i>=0 && i<seq.length-1)?seq[i+1]:null;
+  var isGuide=DATA.guides.indexOf(sec)>=0;
+
+  var h='<nav class="pager">';
+  h+= prev
+    ? '<button class="btn pager-btn prev" data-nav="cat" data-id="'+prev.sec.id+'" data-cat="'+prev.cat.id+'">'+
+        '<span class="pg-arrow">‹</span><span class="pg-body"><i>上一页</i><b>'+esc(prev.cat.name)+'</b>'+
+        '<em>'+esc(prev.sec.name)+'</em></span></button>'
+    : '<span class="pager-btn disabled"><span class="pg-arrow">‹</span><span class="pg-body"><i>上一页</i><b>已经是第一页</b></span></span>';
+
+  h+='<button class="btn pager-home" data-nav="'+(isGuide?'guides':'map')+'" data-id="'+sec.id+'">返回「'+esc(sec.name)+'」</button>';
+
+  h+= next
+    ? '<button class="btn pager-btn next" data-nav="cat" data-id="'+next.sec.id+'" data-cat="'+next.cat.id+'">'+
+        '<span class="pg-body right"><i>下一页</i><b>'+esc(next.cat.name)+'</b>'+
+        '<em>'+esc(next.sec.name)+'</em></span><span class="pg-arrow">›</span></button>'
+    : '<span class="pager-btn disabled next"><span class="pg-body right"><i>下一页</i><b>已经是最后一页</b></span><span class="pg-arrow">›</span></span>';
+  h+='</nav>';
+  return h;
+}
+
+function catCard(sec,cat,slim){
   var cols=cat.columns;
-  var h='<section class="card" id="cat-'+cat.id+'">'+
-    '<div class="cat-head">'+
+  var h='<section class="card" id="cat-'+cat.id+'">';
+  if(slim){
+    /* 分类单独页面：标题已在页头显示，这里只留管理按钮 */
+    if(ADMIN){
+      h+='<div class="cat-head slim"><div class="cat-tools">'+
+        (ADMIN?'<button class="btn sm edit-only" data-act="edit-cat" data-sec="'+sec.id+'" data-cat="'+cat.id+'">改分类</button>':'')+
+        (ADMIN?'<button class="btn sm btn-danger edit-only" data-act="del-cat" data-sec="'+sec.id+'" data-cat="'+cat.id+'">删分类</button>':'')+
+      '</div></div>';
+    }
+  }else{
+    h+='<div class="cat-head">'+
       '<div class="cat-icon">'+esc(cat.icon||'◆')+'</div>'+
       '<div class="cat-title"><h2>'+esc(cat.name)+'</h2><p>'+esc(cat.note||'')+'</p></div>'+
       '<div class="cat-tools">'+
@@ -631,6 +743,7 @@ function catCard(sec,cat){
         (ADMIN?'<button class="btn sm btn-danger edit-only" data-act="del-cat" data-sec="'+sec.id+'" data-cat="'+cat.id+'">删分类</button>':'')+
       '</div>'+
     '</div>';
+  }
 
   if(!cat.rows.length){
     h+='<div class="empty"><span class="eicon">✦ ✦ ✦</span>暂无条目'+(ADMIN?'，点下面的「添加条目」开始填写':'，内容正在整理中')+'</div>';
@@ -717,7 +830,7 @@ function viewSearch(q){
         if(c.type==='image'||!v) return;
         kv+='<span><i>'+esc(c.label)+'</i>'+hl(v,q)+'</span>';
       });
-      h+='<div class="res-item" data-nav="'+(DATA.guides.indexOf(g.sec)>=0?'guides':'map')+'" data-id="'+g.sec.id+'" data-goto="'+g.cat.id+'"><div class="rk">'+kv+'</div></div>';
+      h+='<div class="res-item" data-nav="cat" data-id="'+g.sec.id+'" data-cat="'+g.cat.id+'"><div class="rk">'+kv+'</div></div>';
     });
     h+='</div>';
   });
@@ -1244,7 +1357,11 @@ function actDelCat(sec,cat){
     DATA.removedCats=DATA.removedCats||[];
     if(DATA.removedCats.indexOf(cat.name)<0) DATA.removedCats.push(cat.name);
   }
-  saveLocal(); render(); toast('已删除分类');
+  saveLocal();
+  if(VIEW.type==='cat' && VIEW.cid===cat.id){
+    VIEW={type:(DATA.guides.indexOf(sec)>=0?'guides':'map'),id:sec.id,cid:null,q:'',goto:null};
+  }
+  render(); toast('已删除分类');
 }
 function rowFields(cat,sec){
   var arr=cat.columns.map(function(c){
@@ -1504,7 +1621,8 @@ document.addEventListener('click',function(e){
   // 导航
   var nav=e.target.closest('[data-nav]');
   if(nav){
-    go(nav.getAttribute('data-nav'),nav.getAttribute('data-id'),nav.getAttribute('data-goto'));
+    var ntype=nav.getAttribute('data-nav');
+    go(ntype,nav.getAttribute('data-id'),nav.getAttribute('data-cat')||nav.getAttribute('data-goto'));
     return;
   }
   // 弹层空白关闭
@@ -1561,12 +1679,20 @@ document.addEventListener('click',function(e){
 });
 
 function go(type,id,goto){
-  if(type==='map'){
-    VIEW={type:'map',id:id||(DATA.maps[0]?DATA.maps[0].id:null),q:'',goto:goto||null};
+  if(type==='cat'){
+    var s=findSec(id);
+    var c=s?findCat(s,goto):null;
+    if(s && c){
+      VIEW={type:'cat',id:s.id,cid:c.id,q:'',goto:null};
+    }else{
+      VIEW={type:'home',id:null,cid:null,q:'',goto:null};
+    }
+  }else if(type==='map'){
+    VIEW={type:'map',id:id||(DATA.maps[0]?DATA.maps[0].id:null),cid:null,q:'',goto:goto||null};
   }else if(type==='guides'){
-    VIEW={type:'guides',id:id||(DATA.guides[0]?DATA.guides[0].id:null),q:'',goto:goto||null};
+    VIEW={type:'guides',id:id||(DATA.guides[0]?DATA.guides[0].id:null),cid:null,q:'',goto:goto||null};
   }else{
-    VIEW={type:'home',id:null,q:'',goto:null};
+    VIEW={type:'home',id:null,cid:null,q:'',goto:null};
   }
   closeModal();
   render();
