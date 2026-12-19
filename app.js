@@ -766,16 +766,21 @@ function catCard(sec,cat,slim){
       cols.forEach(function(c,ci){
         var v=r[c.k]==null?'':r[c.k];
         var ca=cellStyle(cat,c,r);
-        var tag=(ci===0 && r.exclusive)?'<span class="excl-tag">'+esc(sec.name)+'地图独有</span>':'';
+        /* 地图独有：第一列左上角贴一枚斜角「独有」标签 */
+        var ex=(ci===0 && r.exclusive);
+        var exTag=ex?'<span class="excl-ribbon">独有</span>':'';
         if(c.type==='image'){
           h+= v
             ? '<td'+ca+'><img class="thumb'+(c.big?' lg':'')+'" src="'+esc(v)+'" alt="" loading="lazy" data-lightbox="'+esc(v)+'"></td>'
             : '<td'+ca+'><span class="dash">—</span></td>';
         }else{
           var multi=(String(v).indexOf('\n')>=0 || c.type==='long');
+          var cls=[];
+          if(multi) cls.push('multi');
+          if(ex) cls.push('has-excl');
           h+= v
-            ? '<td'+(multi?' class="multi"':'')+ca+'>'+nl2br(esc(v))+tag+'</td>'
-            : '<td'+ca+'><span class="dash">—</span>'+tag+'</td>';
+            ? '<td'+(cls.length?' class="'+cls.join(' ')+'"':'')+ca+'>'+exTag+nl2br(esc(v))+'</td>'
+            : '<td'+(cls.length?' class="'+cls.join(' ')+'"':'')+ca+'>'+exTag+'<span class="dash">—</span></td>';
         }
       });
       if(ADMIN){
@@ -1371,7 +1376,7 @@ function rowFields(cat,sec){
   });
   arr.push({
     key:'excl',type:'check',
-    label:'这张地图独有（勾选后图鉴里该物种会显示「'+(sec?sec.name:'这张地图')+'地图独有」标签）',
+    label:'这张地图独有（勾选后物种格子左上角会贴一枚斜角「独有」标签）',
     tip:'同一物种在多张地图都有时不用勾，只在别的地图见不到的物种才勾。'
   });
   return arr;
