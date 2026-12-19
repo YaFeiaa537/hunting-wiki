@@ -225,7 +225,8 @@ thead th{
   padding:11px 16px;font-size:11px;letter-spacing:.1em;font-weight:600;color:#c4b183;
   background:#18261f;border-bottom:1px solid var(--line);
 }
-tbody td{padding:11px 16px;border-bottom:1px solid rgba(255,255,255,.045);vertical-align:top;color:#d5d8ce;line-height:1.65}
+/* 单元格只按录入时的回车换行，不再自动折行（长内容可横向滚动查看） */
+tbody td{padding:11px 16px;border-bottom:1px solid rgba(255,255,255,.045);vertical-align:top;color:#d5d8ce;line-height:1.65;white-space:nowrap}
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:rgba(211,169,94,.055)}
 tbody td:first-child{color:#fff;font-weight:600}
@@ -823,6 +824,3 @@ html[data-theme="light"] .chk span{color:#4a4a40}
 /* 分类页里的精简工具条 */
 .cat-head.slim{padding:10px 16px;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.02),transparent)}
 .cat-head.slim .cat-tools{margin:0;gap:8px}
-/* 换行选项条 */
-.align-bar[data-w="1"]{margin-top:-2px;margin-bottom:9px}
-.align-bar[data-w="1"] .abtn{min-width:56px;text-align:center}
