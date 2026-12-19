@@ -823,3 +823,6 @@ html[data-theme="light"] .chk span{color:#4a4a40}
 /* 分类页里的精简工具条 */
 .cat-head.slim{padding:10px 16px;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.02),transparent)}
 .cat-head.slim .cat-tools{margin:0;gap:8px}
+/* 换行选项条 */
+.align-bar[data-w="1"]{margin-top:-2px;margin-bottom:9px}
+.align-bar[data-w="1"] .abtn{min-width:56px;text-align:center}
