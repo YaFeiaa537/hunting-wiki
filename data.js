@@ -1571,8 +1571,7 @@ window.SITE_DATA = {
      ],
      "rows": []
     }
-   ],
-   "pending": true
+   ]
   },
   {
    "id": "cuatro",
