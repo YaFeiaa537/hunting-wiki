@@ -467,6 +467,7 @@ function findSec(id){
 function render(){
   var isAdmin=ADMIN && !PUBLIC_MODE;
   document.body.classList.toggle('admin',isAdmin);
+  document.body.classList.toggle('has-fab',VIEW.type==='cat');
   var ab=$('#adminBar');
   if(ab) ab.hidden=!isAdmin;
   var chip=$('#ghChip');
@@ -702,24 +703,23 @@ function pager(sec,cat){
   seq.forEach(function(x,k){ if(x.sec.id===sec.id && x.cat.id===cat.id) i=k; });
   var prev=i>0?seq[i-1]:null;
   var next=(i>=0 && i<seq.length-1)?seq[i+1]:null;
-  var isGuide=DATA.guides.indexOf(sec)>=0;
 
-  var h='<nav class="pager">';
-  h+= prev
-    ? '<button class="btn pager-btn prev" data-nav="cat" data-id="'+prev.sec.id+'" data-cat="'+prev.cat.id+'">'+
-        '<span class="pg-arrow">‹</span><span class="pg-body"><i>上一页</i><b>'+esc(prev.cat.name)+'</b>'+
-        '<em>'+esc(prev.sec.name)+'</em></span></button>'
-    : '<span class="pager-btn disabled"><span class="pg-arrow">‹</span><span class="pg-body"><i>上一页</i><b>已经是第一页</b></span></span>';
+  var prevHtml= prev
+    ? '<button class="pf-btn" data-nav="cat" data-id="'+prev.sec.id+'" data-cat="'+prev.cat.id+'">'+
+        '<i>上一页</i><b>‹ '+esc(prev.cat.name)+'</b><em>'+esc(prev.sec.name)+'</em></button>'
+    : '<span class="pf-btn disabled"><i>上一页</i><b>已经是第一页</b></span>';
+  var nextHtml= next
+    ? '<button class="pf-btn" data-nav="cat" data-id="'+next.sec.id+'" data-cat="'+next.cat.id+'">'+
+        '<i>下一页</i><b>'+esc(next.cat.name)+' ›</b><em>'+esc(next.sec.name)+'</em></button>'
+    : '<span class="pf-btn disabled"><i>下一页</i><b>已经是最后一页</b></span>';
 
-  h+='<button class="btn pager-home" data-nav="'+(isGuide?'guides':'map')+'" data-id="'+sec.id+'">返回「'+esc(sec.name)+'」</button>';
+  var icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<path d="M6.5 9.6 12 4.2l5.5 5.4"/><path d="M6.5 14.4 12 19.8l5.5-5.4"/></svg>';
 
-  h+= next
-    ? '<button class="btn pager-btn next" data-nav="cat" data-id="'+next.sec.id+'" data-cat="'+next.cat.id+'">'+
-        '<span class="pg-body right"><i>下一页</i><b>'+esc(next.cat.name)+'</b>'+
-        '<em>'+esc(next.sec.name)+'</em></span><span class="pg-arrow">›</span></button>'
-    : '<span class="pager-btn disabled next"><span class="pg-body right"><i>下一页</i><b>已经是最后一页</b></span><span class="pg-arrow">›</span></span>';
-  h+='</nav>';
-  return h;
+  return '<div class="pager-fab" id="pagerFab">'+
+    '<div class="pf-panel">'+prevHtml+nextHtml+'</div>'+
+    '<button class="pf-toggle" data-act="pager-toggle" aria-label="上一页 / 下一页" title="上一页 / 下一页">'+icon+'</button>'+
+  '</div>';
 }
 
 function catCard(sec,cat,slim){
@@ -1607,6 +1607,11 @@ function actReset(){
 
 /* ==================== 事件 ==================== */
 document.addEventListener('click',function(e){
+  // 点空白处收起悬浮翻页面板
+  if(!e.target.closest('.pager-fab')){
+    var fabs=document.querySelectorAll('.pager-fab.open');
+    for(var fi=0;fi<fabs.length;fi++) fabs[fi].classList.remove('open');
+  }
   // 图片查看
   var lb=e.target.closest('[data-lightbox]');
   if(lb){
@@ -1647,6 +1652,7 @@ document.addEventListener('click',function(e){
     case 'submit-form': if(FORM_SUBMIT) FORM_SUBMIT(); break;
     case 'align': setTextAlign(el); break;
     case 'valign': setVAlign(el); break;
+    case 'pager-toggle': var fab=document.getElementById('pagerFab'); if(fab) fab.classList.toggle('open'); break;
     case 'publish': if(!PUBLIC_MODE) publishData(); break;
     case 'theme': toggleTheme(); break;
     case 'close-notice': closeNotice(); document.removeEventListener('keydown',noticeEsc); break;
