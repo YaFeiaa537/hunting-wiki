@@ -23,11 +23,9 @@ function cellStyle(cat,c,row){
   var s=[];
   var al=(row && c && row[c.k+'_align']) || (c&&c.align) || '';
   var va=(row && c && row[c.k+'_valign']) || (cat&&cat.valign) || '';
-  var wr=(row && c && row[c.k+'_wrap']) || '';
   if(c&&c.w) s.push('width:'+c.w);
   if(al) s.push('text-align:'+al);
   if(va) s.push('vertical-align:'+va);
-  if(wr==='0') s.push('white-space:nowrap');
   return s.length?' style="'+s.join(';')+'"':'';
 }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -758,7 +756,6 @@ function catCard(sec,cat,slim){
       var parts=[];
       if(c.w) parts.push('width:'+c.w);
       if(thAlign) parts.push('text-align:'+thAlign);
-      if(firstRow && firstRow[c.k+'_wrap']==='0') parts.push('white-space:nowrap');
       parts.push('vertical-align:middle');
       h+='<th'+(parts.length?' style="'+parts.join(';')+'"':'')+'>'+esc(c.label)+'</th>';
     });
@@ -877,18 +874,6 @@ function setVAlign(btn){
   });
 }
 
-/* 是否自动换行（默认换行 / 整行不折断） */
-function setWrap(btn){
-  var field=btn.closest('.field');
-  if(!field) return;
-  var el=field.querySelector('textarea[data-f],input[data-f]');
-  if(!el) return;
-  var w=btn.getAttribute('data-wrap')||'1';
-  el.setAttribute('data-wrap', w==='0'?'0':'');
-  var bar=field.querySelector('.align-bar[data-w="1"]');
-  if(bar) $$('.wbtn',bar).forEach(function(b){ b.classList.toggle('on', b===btn); });
-}
-
 function modal(opt){
   var root=$('#modalRoot');
   root.innerHTML='<div class="overlay"><div class="modal'+(opt.wide?' wide':'')+'">'+
@@ -906,11 +891,10 @@ function closeModal(){
   FORM_SUBMIT=null;
 }
 
-function alignBar(key,cur,curV,wrap){
+function alignBar(key,cur,curV){
   if(!key) return '';
   var opts=[['left','左'],['center','中'],['right','右'],['justify','两端']];
   var vopts=[['top','上'],['middle','中'],['bottom','下']];
-  var nowrap=(wrap==='0');
   return '<div class="align-bar" data-h="1" data-align-for="'+key+'">'+
     '<span>横向</span>'+
     opts.map(function(o){
@@ -923,11 +907,6 @@ function alignBar(key,cur,curV,wrap){
       return '<button type="button" class="abtn vbtn'+(curV===o[0]?' on':'')+'" data-act="valign" data-valign="'+o[0]+'" title="文字靠'+o[1]+'">'+o[1]+'</button>';
     }).join('')+
     '<button type="button" class="abtn vbtn both" data-act="valign" data-valign="middle" data-halign="center" title="横向居中 + 竖向居中">横竖居中</button>'+
-  '</div>'+
-  '<div class="align-bar" data-w="1">'+
-    '<span>换行</span>'+
-    '<button type="button" class="abtn wbtn'+(!nowrap?' on':'')+'" data-act="wrap" data-wrap="1" title="文字太长时自动折到下一行">自动换行</button>'+
-    '<button type="button" class="abtn wbtn'+(nowrap?' on':'')+'" data-act="wrap" data-wrap="0" title="整行不折断，例如 17:00 - 20:00 保持一行">不换行</button>'+
   '</div>';
 }
 function fieldHtml(f,val,all){
@@ -959,9 +938,8 @@ function fieldHtml(f,val,all){
   if(f.type==='long'){
     var cur=all[f.key+'_align']||f.alignDefault||'';
     var curv=all[f.key+'_valign']||'';
-    var curw=all[f.key+'_wrap']||'';
-    return '<div class="field">'+lab+(f.align?alignBar(f.key,cur,curv,curw):'')+
-      '<textarea data-f="'+f.key+'" rows="'+(f.rows||3)+'" data-align="'+esc(cur)+'" data-valign="'+esc(curv)+'" data-wrap="'+esc(curw)+'"'+
+    return '<div class="field">'+lab+(f.align?alignBar(f.key,cur,curv):'')+
+      '<textarea data-f="'+f.key+'" rows="'+(f.rows||3)+'" data-align="'+esc(cur)+'" data-valign="'+esc(curv)+'"'+
       (cur?' style="text-align:'+esc(cur)+'"':'')+' placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea></div>';
   }
   if(f.type==='select'){
@@ -976,9 +954,8 @@ function fieldHtml(f,val,all){
   if(f.align){
     var cur2=all[f.key+'_align']||f.alignDefault||'';
     var curv2=all[f.key+'_valign']||f.valignDefault||'';
-    var curw2=all[f.key+'_wrap']||'';
-    return '<div class="field">'+lab+alignBar(f.key,cur2,curv2,curw2)+
-      '<input data-f="'+f.key+'" type="text" value="'+esc(v)+'" data-align="'+esc(cur2)+'" data-valign="'+esc(curv2)+'" data-wrap="'+esc(curw2)+'"'+
+    return '<div class="field">'+lab+alignBar(f.key,cur2,curv2)+
+      '<input data-f="'+f.key+'" type="text" value="'+esc(v)+'" data-align="'+esc(cur2)+'" data-valign="'+esc(curv2)+'"'+
       (cur2?' style="text-align:'+esc(cur2)+'"':'')+' placeholder="'+esc(f.ph||'')+'"></div>';
   }
   return '<div class="field">'+lab+'<input data-f="'+f.key+'" type="text" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'"></div>';
@@ -1005,9 +982,6 @@ function openForm(opt){
     });
     $$('#modalRoot [data-f][data-valign]',$('#modalRoot')).forEach(function(t){
       out[t.getAttribute('data-f')+'_valign']=t.getAttribute('data-valign')||'';
-    });
-    $$('#modalRoot [data-f][data-wrap]',$('#modalRoot')).forEach(function(t){
-      out[t.getAttribute('data-f')+'_wrap']=t.getAttribute('data-wrap')||'';
     });
     // 图片字段保留原值（不做 trim 之外的加工）
     var err=opt.onSubmit(out);
@@ -1413,7 +1387,6 @@ function actAddRow(sec,cat){
         if(c.type!=='image'){
           var a=v[c.k+'_align']||''; if(a) row[c.k+'_align']=a;
           var vv=v[c.k+'_valign']||''; if(vv) row[c.k+'_valign']=vv;
-          if(v[c.k+'_wrap']==='0') row[c.k+'_wrap']='0';
         }
       });
       if(v.excl==='1') row.exclusive=true;
@@ -1438,7 +1411,6 @@ function actEditRow(sec,cat,idx){
           if(a) row[c.k+'_align']=a; else delete row[c.k+'_align'];
           var vv=v[c.k+'_valign']||'';
           if(vv) row[c.k+'_valign']=vv; else delete row[c.k+'_valign'];
-          if(v[c.k+'_wrap']==='0') row[c.k+'_wrap']='0'; else delete row[c.k+'_wrap'];
         }
       });
       if(v.excl==='1') row.exclusive=true; else delete row.exclusive;
@@ -1680,7 +1652,6 @@ document.addEventListener('click',function(e){
     case 'submit-form': if(FORM_SUBMIT) FORM_SUBMIT(); break;
     case 'align': setTextAlign(el); break;
     case 'valign': setVAlign(el); break;
-    case 'wrap': setWrap(el); break;
     case 'pager-toggle': var fab=document.getElementById('pagerFab'); if(fab) fab.classList.toggle('open'); break;
     case 'publish': if(!PUBLIC_MODE) publishData(); break;
     case 'theme': toggleTheme(); break;
